@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Voice Studio 30D — Actor's 62-Min Daily Practice App</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#F5F6F8',
+              card: '#FFFFFF',
+              ink: '#111827',
+              muted: '#4B5563',
+              border: '#E2E8F0',
+              accent: '#B84A27',
+              accentDark: '#8E351A',
+              teal: '#145957',
+              tealSoft: '#EBF5F4',
+              warmSoft: '#FDF3EF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F5F6F8;
+      color: #111827;
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hi-text {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      letter-spacing: 0;
+    }
+    .breath-circle {
+      transition: transform 0.9s ease-in-out, background-color 0.5s ease;
+    }
+    .pb-safe {
+      padding-bottom: max(5rem, env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .pb-safe { padding-bottom: 2.5rem; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-studio-border">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-studio-accent text-white flex items-center justify-center font-serif font-semibold text-lg shrink-0">V</div>
+        <div class="truncate">
+          <div class="font-serif font-semibold text-base leading-tight text-studio-ink truncate">Voice Studio 30D</div>
+          <div id="header-subtitle" class="text-[11px] text-studio-muted truncate">62 min/day · Hindi P0 &amp; English P1</div>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Primary navigation">
+        <button data-nav="course" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Course</button>
+        <button data-nav="practice" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Practice</button>
+        <button data-nav="progress" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Progress</button>
+        <button data-nav="settings" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Settings</button>
+      </nav>
+
+      <!-- Sync + Streak Pills -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="cloud-pill" type="button" title="Open Cloud Sync Settings" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-studio-muted hover:opacity-85 transition cursor-pointer">
+          Sign In to Sync
+        </button>
+        <span id="streak-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-studio-tealSoft text-studio-teal">
+          0 / 30 Days
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-safe">
+
+    <!-- ==================== VIEW 1: COURSE (4 WEEKS / 30 DAYS) ==================== -->
+    <section id="view-course" class="view-panel space-y-5">
+      <!-- Progress Summary Banner -->
+      <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-studio-accent">4-Week Returning-Actor Course</div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-studio-ink leading-tight">Pick Your Day &amp; Press Start</h1>
+          <p class="text-sm text-studio-muted">Guided 4-6-8 Nadi Shodhana pacer, 30s prop transitions, and progressive weekly drills.</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="btn-resume-next" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-studio-accent hover:bg-studio-accentDark text-white font-semibold text-sm shadow-sm transition active:scale-[0.98]">
+            Start Day 1
+          </button>
+        </div>
+      </div>
+
+      <!-- Week Tabs -->
+      <div id="week-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+      <!-- Selected Week Overview + Days Grid -->
+      <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-studio-border pb-3">
+          <div>
+            <h2 id="week-heading" class="font-serif text-xl font-semibold text-studio-ink"></h2>
+            <p id="week-goal" class="text-sm text-studio-muted mt-0.5"></p>
+          </div>
+          <span id="week-total-badge" class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-studio-warmSoft text-studio-accent"></span>
+        </div>
+
+        <!-- Day Pills -->
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-studio-muted mb-2.5">Select Day</div>
+          <div id="day-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
+        </div>
+
+        <!-- Selected Day Schedule Preview -->
+        <div class="pt-3 border-t border-studio-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="selected-day-title" class="text-base font-bold text-studio-ink"></h3>
+              <p id="selected-day-meta" class="text-xs text-studio-muted"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-toggle-day-done" class="px-3 py-2 rounded-lg border border-studio-border text-xs font-semibold text-studio-ink hover:bg-gray-50 transition"></button>
+              <button id="btn-start-selected-day" class="px-4 py-2 rounded-lg bg-studio-teal hover:opacity-95 text-white text-xs sm:text-sm font-semibold transition">
+                Start Practice
+              </button>
+            </div>
+          </div>
+
+          <div id="day-exercise-preview" class="divide-y divide-studio-border rounded-xl border border-studio-border overflow-hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PRACTICE PLAYER ==================== -->
+    <section id="view-practice" class="view-panel hidden space-y-4">
+      <!-- Top Bar -->
+      <div class="bg-white rounded-2xl border border-studio-border p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-back-course" class="px-2.5 py-1.5 rounded-lg border border-studio-border text-xs font-semibold text-studio-muted hover:text-studio-ink hover:bg-gray-50">
+            ← Course
+          </button>
+          <div>
+            <div id="player-day-label" class="text-sm font-bold text-studio-ink">Day 1 · Week 1</div>
+            <div id="player-overall-progress" class="text-xs text-studio-muted">Block 1 of 7 · 62 min left</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-sound" class="px-3 py-1.5 rounded-lg border border-studio-border text-xs font-semibold text-studio-ink hover:bg-gray-50">
+            Chimes: On
+          </button>
+          <button id="btn-toggle-rec-panel" class="px-3 py-1.5 rounded-lg border border-studio-border text-xs font-semibold text-studio-teal hover:bg-studio-tealSoft">
+            Mic Recorder
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Player + Queue Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Active Timer Card -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-studio-border p-5 sm:p-6 space-y-5">
+          <!-- Status Pill + Exercise Title -->
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="player-phase-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-studio-warmSoft text-studio-accent mb-1.5">Active Exercise</span>
+              <h2 id="player-ex-title" class="font-serif text-2xl font-semibold text-studio-ink leading-snug"></h2>
+            </div>
+            <span id="player-prop-badge" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-gray-100 text-xs font-semibold text-studio-muted"></span>
+          </div>
+
+          <!-- Transition Banner (hidden during active exercise) -->
+          <div id="transition-panel" class="hidden rounded-2xl bg-studio-tealSoft border border-studio-teal/20 p-5 text-center space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-studio-teal">Transition Buffer · Grab Your Props</div>
+            <div id="transition-countdown" class="font-mono text-5xl font-bold text-studio-teal">00:30</div>
+            <div id="transition-next-info" class="text-sm font-medium text-studio-ink"></div>
+            <button id="btn-skip-transition" class="px-4 py-2 rounded-xl bg-studio-teal text-white text-sm font-semibold hover:opacity-95 transition">
+              Skip Transition → Start Now
+            </button>
+          </div>
+
+          <!-- Breath Pacer (shown during Nadi Shodhana) -->
+          <div id="breath-pacer-panel" class="hidden rounded-2xl bg-studio-tealSoft/70 border border-studio-teal/20 p-5 flex flex-col items-center text-center space-y-3">
+            <div class="flex items-center justify-between w-full text-xs font-semibold text-studio-teal">
+              <span id="breath-ratio-label">4s In · 6s Hold · 8s Out</span>
+              <span id="breath-nostril-label">Left Nostril → Right</span>
+            </div>
+            <div class="relative w-44 h-44 flex items-center justify-center my-1">
+              <div class="absolute inset-0 rounded-full border-2 border-dashed border-studio-teal/25"></div>
+              <div id="breath-orb" class="breath-circle w-28 h-28 rounded-full bg-studio-teal/20 border-2 border-studio-teal flex flex-col items-center justify-center">
+                <div id="breath-phase-text" class="text-base font-bold text-studio-teal">Ready</div>
+                <div id="breath-phase-sec" class="font-mono text-2xl font-bold text-studio-ink">4</div>
+              </div>
+            </div>
+            <div id="breath-cue-tip" class="text-xs text-studio-muted max-w-sm">
+              Keep your throat open during the 6s hold—suspend air with wide lower ribs and closed nostrils, never by clamping your larynx.
+            </div>
+          </div>
+
+          <!-- Standard Timer Display -->
+          <div id="standard-timer-panel" class="flex flex-col items-center py-2">
+            <div class="relative w-48 h-48 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#E2E8F0" stroke-width="7"></circle>
+                <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#B84A27" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <div id="timer-display" class="font-mono text-4xl font-bold text-studio-ink tracking-tight">10:00</div>
+                <div id="timer-state-text" class="text-xs font-semibold text-studio-muted mt-1">Paused</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="grid grid-cols-4 gap-2">
+            <button id="btn-prev-ex" class="py-3 rounded-xl border border-studio-border text-sm font-semibold text-studio-ink hover:bg-gray-50 active:scale-[0.98] transition">
+              ← Prev
+            </button>
+            <button id="btn-play-pause" class="col-span-2 py-3 rounded-xl bg-studio-accent hover:bg-studio-accentDark text-white text-sm sm:text-base font-bold shadow-sm active:scale-[0.98] transition">
+              Start Timer
+            </button>
+            <button id="btn-next-ex" class="py-3 rounded-xl border border-studio-border text-sm font-semibold text-studio-ink hover:bg-gray-50 active:scale-[0.98] transition">
+              Next →
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <button id="btn-add-min" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 font-semibold text-studio-ink transition">+1 Min</button>
+            <button id="btn-restart-ex" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 font-semibold text-studio-ink transition">Restart Block</button>
+            <button id="btn-finish-day-now" class="px-3 py-1.5 rounded-lg bg-studio-tealSoft hover:opacity-90 font-semibold text-studio-teal transition">Complete Day</button>
+          </div>
+
+          <!-- Exercise Instructions & Flagged Words -->
+          <div class="pt-4 border-t border-studio-border space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-studio-muted">Exercise Cues &amp; Drill Text</div>
+            <div id="player-ex-cues" class="hi-text text-sm leading-relaxed text-studio-ink whitespace-pre-line"></div>
+            <div id="player-flagged-words" class="hidden rounded-xl bg-studio-warmSoft border border-studio-accent/20 p-3">
+              <div class="text-xs font-bold text-studio-accent mb-1">Your Flagged Words to Drill Today:</div>
+              <div id="player-flagged-list" class="hi-text text-sm text-studio-ink flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Inline Audio Self-Tape Recorder -->
+          <div id="recorder-panel" class="hidden pt-4 border-t border-studio-border space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-studio-teal">Self-Tape Audio Recorder</div>
+                <div class="text-xs text-studio-muted">Record 60s Hindi + 45s English at 1m camera distance &amp; play back immediately.</div>
+              </div>
+              <span id="rec-timer" class="font-mono text-sm font-bold text-studio-accent">00:00</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-rec-toggle" class="px-4 py-2 rounded-xl bg-studio-accent text-white text-xs font-bold hover:bg-studio-accentDark transition">
+                Start Recording
+              </button>
+              <a id="btn-rec-download" class="hidden px-3.5 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink hover:bg-gray-50" download="self-tape-audit.webm">
+                Download Audio
+              </a>
+              <span id="rec-status" class="text-xs text-studio-muted"></span>
+            </div>
+            <audio id="rec-playback" controls class="hidden w-full h-10"></audio>
+          </div>
+        </div>
+
+        <!-- Exercise Queue -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-studio-border p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-studio-ink">Today's Queue</h3>
+            <span id="queue-total-time" class="text-xs font-semibold text-studio-muted">62 min</span>
+          </div>
+          <div id="player-queue" class="space-y-2"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PROGRESS SCORECARD ==================== -->
+    <section id="view-progress" class="view-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-studio-teal">Objective Analysis</div>
+            <h2 class="font-serif text-2xl font-semibold text-studio-ink">Weekly Voice &amp; Speech Scorecard</h2>
+            <p class="text-sm text-studio-muted">Test every 7 days using the exact same Day 1 Hindi (60s) &amp; English (45s) passages.</p>
+          </div>
+          <button id="btn-save-scores" class="self-start sm:self-center px-4 py-2 rounded-xl bg-studio-teal text-white text-xs font-semibold hover:opacity-95 transition">
+            Save Scores
+          </button>
+        </div>
+
+        <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="border-b-2 border-studio-ink text-xs uppercase tracking-wider text-studio-muted">
+                <th class="py-2.5 pr-3">Parameter</th>
+                <th class="py-2.5 px-2 text-center w-20">Day 1</th>
+                <th class="py-2.5 px-2 text-center w-20">Wk 1 (D7)</th>
+                <th class="py-2.5 px-2 text-center w-20">Wk 2 (D14)</th>
+                <th class="py-2.5 px-2 text-center w-20">Wk 3 (D21)</th>
+                <th class="py-2.5 px-2 text-center w-20">Day 30</th>
+                <th class="py-2.5 pl-2 text-right w-24">Shift</th>
+              </tr>
+            </thead>
+            <tbody id="scorecard-tbody" class="divide-y divide-studio-border text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Personal Mispronounced Words Log -->
+      <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-studio-ink">Personal Mispronounced Words Log</h3>
+          <p class="text-sm text-studio-muted">Active words automatically appear inside your Practice Player during Diction &amp; Week 4 Fix-List blocks.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="input-word-lang" class="px-3 py-2.5 rounded-xl border border-studio-border text-sm font-medium bg-white">
+            <option value="Hindi P0">Hindi P0</option>
+            <option value="English P1">English P1</option>
+          </select>
+          <input id="input-word-text" type="text" placeholder="Add blurred word or phrase (e.g., ग़ज़ल, very/wary, important)..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-studio-border text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/30">
+          <button id="btn-add-word" class="px-5 py-2.5 rounded-xl bg-studio-accent text-white text-sm font-semibold hover:bg-studio-accentDark transition">
+            + Add Word
+          </button>
+        </div>
+        <div id="words-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SETTINGS & CROSS-DEVICE SYNC ==================== -->
+    <section id="view-settings" class="view-panel hidden space-y-5">
+
+      <!-- Global Timer & Breath Settings -->
+      <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="font-serif text-xl font-semibold text-studio-ink">Timer &amp; Breath Pacer Settings</h2>
+          <p class="text-sm text-studio-muted">Changes save automatically and apply immediately to your next practice session.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="set-transition" class="block text-xs font-semibold text-studio-muted mb-1">Transition (sec)</label>
+            <input id="set-transition" type="number" min="0" max="120" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
+          </div>
+          <div>
+            <label for="set-inhale" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Inhale (sec)</label>
+            <input id="set-inhale" type="number" min="2" max="12" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
+          </div>
+          <div>
+            <label for="set-hold" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Hold (sec)</label>
+            <input id="set-hold" type="number" min="0" max="16" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
+          </div>
+          <div>
+            <label for="set-exhale" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Exhale (sec)</label>
+            <input id="set-exhale" type="number" min="2" max="16" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <label class="inline-flex items-center gap-2 text-sm font-medium text-studio-ink cursor-pointer">
+            <input id="set-chimes" type="checkbox" class="w-4 h-4 accent-[#145957]">
+            Play soft chimes on transitions &amp; breath phases
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm font-medium text-studio-ink cursor-pointer">
+            <input id="set-wakelock" type="checkbox" class="w-4 h-4 accent-[#145957]">
+            Keep mobile screen awake during practice
+          </label>
+        </div>
+      </div>
+
+      <!-- Editable 4-Week Routine -->
+      <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-studio-ink">Edit Weekly Routine</h2>
+            <p class="text-sm text-studio-muted">Adjust exercise minutes, edit cues, reorder blocks, or add new drills for any week.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="editor-total-min" class="px-3 py-1 rounded-full text-xs font-bold bg-studio-warmSoft text-studio-accent">62 min</span>
+            <button id="btn-reset-week" class="px-3 py-1.5 rounded-lg border border-studio-border text-xs font-semibold text-studio-muted hover:text-studio-ink hover:bg-gray-50">
+              Reset Week
+            </button>
+          </div>
+        </div>
+
+        <div id="editor-week-tabs" class="grid grid-cols-4 gap-2"></div>
+
+        <div id="editor-exercises-list" class="space-y-3"></div>
+
+        <button id="btn-add-exercise" class="w-full py-2.5 rounded-xl border-2 border-dashed border-studio-border text-sm font-semibold text-studio-teal hover:bg-studio-tealSoft transition">
+          + Add Exercise to This Week
+        </button>
+      </div>
+
+      <!-- Cross-Device Storage (Authenticated Supabase Cloud Sync + JSON Backup) -->
+      <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-studio-teal">Private Laptop ↔ Mobile Sync</div>
+          <h2 class="font-serif text-xl font-semibold text-studio-ink">Supabase Cloud Sync &amp; Backup</h2>
+          <p class="text-sm text-studio-muted">Sign in once on your laptop and phone. Row Level Security ensures only your account can read or write your practice progress.</p>
+        </div>
+
+        <!-- Authenticated Account Box -->
+        <div class="rounded-xl bg-studio-bg border border-studio-border p-4 space-y-3">
+          <!-- Signed-Out View -->
+          <div id="sb-auth-signed-out" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="sb-login-email" class="block text-xs font-bold text-studio-ink mb-1">Email</label>
+                <input id="sb-login-email" type="email" autocomplete="email" placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl border border-studio-border bg-white text-sm">
+              </div>
+              <div>
+                <label for="sb-login-password" class="block text-xs font-bold text-studio-ink mb-1">Password</label>
+                <input id="sb-login-password" type="password" autocomplete="current-password" placeholder="Your Supabase user password" class="w-full px-3 py-2 rounded-xl border border-studio-border bg-white text-sm">
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btn-sb-signin" type="button" class="px-4 py-2 rounded-xl bg-studio-ink text-white text-xs font-semibold hover:opacity-90 transition">Sign In &amp; Sync</button>
+              <span class="text-xs text-studio-muted">Create your single user in Supabase → Authentication → Users.</span>
+            </div>
+          </div>
+
+          <!-- Signed-In View -->
+          <div id="sb-auth-signed-in" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-studio-teal">
+                Signed in as <span id="sb-user-email" class="font-bold text-studio-ink"></span>
+              </div>
+              <button id="btn-sb-signout" type="button" class="px-3 py-1.5 rounded-lg border border-studio-border bg-white text-xs font-semibold text-studio-muted hover:text-studio-accent transition">
+                Sign Out
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-sync-push" type="button" class="px-3.5 py-2 rounded-xl bg-studio-teal text-white text-xs font-semibold hover:opacity-95">↑ Push Now</button>
+              <button id="btn-sync-pull" type="button" class="px-3.5 py-2 rounded-xl border border-studio-teal text-studio-teal bg-white text-xs font-semibold hover:bg-studio-tealSoft">↓ Pull Now</button>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-studio-ink ml-1 cursor-pointer">
+                <input id="set-autosync" type="checkbox" class="w-3.5 h-3.5 accent-[#145957]">
+                Auto-sync on every change
+              </label>
+            </div>
+          </div>
+
+          <div id="sync-status" class="text-xs text-studio-muted"></div>
+
+          <!-- Collapsible Advanced Project Config & Locked-Down RLS SQL -->
+          <details class="pt-1 border-t border-studio-border/60">
+            <summary class="text-xs font-semibold text-studio-accent cursor-pointer select-none pt-1">Advanced: Supabase Project &amp; Locked-Down SQL Setup</summary>
+            <div class="mt-3 space-y-3 text-xs text-studio-muted">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="set-sb-url" class="block text-xs font-bold text-studio-ink mb-1">Supabase Project URL</label>
+                  <input id="set-sb-url" type="url" placeholder="https://your-project-ref.supabase.co" class="w-full px-3 py-2 rounded-xl border border-studio-border bg-white text-sm">
+                </div>
+                <div>
+                  <label for="set-sb-key" class="block text-xs font-bold text-studio-ink mb-1">Supabase Publishable Key</label>
+                  <input id="set-sb-key" type="password" placeholder="sb_publishable_..." class="w-full px-3 py-2 rounded-xl border border-studio-border bg-white text-sm font-mono">
+                </div>
+              </div>
+              <button id="btn-save-sb" type="button" class="px-3.5 py-1.5 rounded-lg bg-white border border-studio-border text-xs font-semibold text-studio-ink hover:bg-gray-50">
+                Save Project Credentials
+              </button>
+              <div class="space-y-1.5 pt-1">
+                <p>1. In Supabase → <strong>SQL Editor</strong>, run this once to lock access strictly to your signed-in user:</p>
+                <pre id="supabase-sql-code" class="bg-gray-900 text-gray-100 rounded-lg p-3 overflow-x-auto text-[11px] leading-relaxed">drop table if exists public.voice_studio_state;
+
+create table public.voice_studio_state (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.voice_studio_state enable row level security;
+
+create policy "owner_read" on public.voice_studio_state
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "owner_insert" on public.voice_studio_state
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "owner_update" on public.voice_studio_state
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+create policy "owner_delete" on public.voice_studio_state
+  for delete to authenticated using ((select auth.uid()) = user_id);</pre>
+                <button id="btn-copy-sql" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-studio-border text-xs font-semibold text-studio-ink hover:bg-gray-50">
+                  Copy SQL Setup
+                </button>
+                <p class="pt-1">2. In Supabase → <strong>Authentication → Users</strong>, click <strong>Add user → Create new user</strong> (check <em>Auto Confirm User</em>), then turn off <strong>Allow new users to sign up</strong> under <strong>Authentication → Sign In / Providers</strong>.</p>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Instant JSON Export / Import -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="btn-export-json" class="px-4 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink hover:bg-gray-50">
+            Export Backup (.json)
+          </button>
+          <label class="px-4 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink hover:bg-gray-50 cursor-pointer">
+            Import Backup (.json)
+            <input id="input-import-json" type="file" accept="application/json,.json" class="hidden">
+          </label>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-studio-border grid grid-cols-4 h-16" aria-label="Mobile navigation">
+    <button data-nav="course" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+      <span class="text-base">📅</span><span>Course</span>
+    </button>
+    <button data-nav="practice" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+      <span class="text-base">⏱️</span><span>Practice</span>
+    </button>
+    <button data-nav="progress" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+      <span class="text-base">📊</span><span>Progress</span>
+    </button>
+    <button data-nav="settings" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+      <span class="text-base">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- In-Page Confirm Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <h3 id="modal-title" class="font-serif text-lg font-semibold text-studio-ink">Confirm</h3>
+      <p id="modal-body" class="text-sm text-studio-muted"></p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink">Cancel</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-studio-accent text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 right-4 z-50 bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-xs"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'voice_studio_30d_v1';
+
+  const DEFAULT_WEEKS = [
+    {
+      id: 1,
+      name: 'Week 1',
+      daysLabel: 'Days 1–7',
+      days: [1, 2, 3, 4, 5, 6, 7],
+      title: 'De-Rust & Aerodynamic Efficiency',
+      goal: 'Lock 10-min 4-6-8 Nadi Shodhana depth into standing SOVT straw phonation, wake jaw-independent articulation with a cork, and capture Day 1 baseline.',
+      exercises: [
+        {
+          id: 'w1-e1',
+          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          minutes: 10,
+          prop: 'Seated · Open Throat',
+          isBreathPacer: true,
+          hasRecorder: false,
+          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale.\nKeep throat open during the 6s hold—suspend air with wide lower ribs and closed nostrils, never by clamping your vocal folds.'
+        },
+        {
+          id: 'w1-e2',
+          title: 'Standing Bhramari Bridge',
+          minutes: 2,
+          prop: 'Standing',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: 'Stand upright slowly while keeping exact nasal calm.\nDeliver 4 low, resonant "mmm" hums feeling cheekbones and lips vibrate.'
+        },
+        {
+          id: 'w1-e3',
+          title: 'SOVT Straw Phonation → Script',
+          minutes: 8,
+          prop: 'Narrow Straw + Water',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–03m: Seal lips tight on narrow straw (air or 2cm water). Pinch-nose check: no air leak. 10 easy "oo" notes + 4 slow sirens.\n03–08m: Speak 4 lines of today’s monologue through the straw (belly-driven pitch hills), then pull straw away mid-line and keep speaking with forward ring.'
+        },
+        {
+          id: 'w1-e4',
+          title: 'Cork Resistance & P0/P1 Sound Locks',
+          minutes: 12,
+          prop: 'Cork + Mirror',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–04m Cork Contrast: Hold clean cork/knuckle lightly between front teeth. Speak 1 dense Hindi paragraph (60s) → remove cork, speak normally (60s). Repeat on English.\n04–09m P0 Hindi: Mirror-check खाना/ख़ाना · राज/राज़ · फन/फ़न · क़रीब · ग़लत · सार/शार + palm-puff check on बात/भात · काम/खाम.\n09–12m P1 English: Mirror V/W (vine/wine, very/wary) + visible tongue-tip TH (think/three, this/that).'
+        },
+        {
+          id: 'w1-e5',
+          title: 'Simultaneous Audio Shadowing',
+          minutes: 8,
+          prop: 'Audio Clip',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–05m P1 English: Play crisp actor interview or BBC/NPR clip. Speak 0.5–1s behind speaker without pausing—copy stress, weak "uh" vowels, and linking.\n05–08m P0 Hindi: Shadow sharp Hindi theatre/newsroom audio focusing on clean nukta and phrase ends.'
+        },
+        {
+          id: 'w1-e6',
+          title: 'Applied Loud Reading & Micro-Load',
+          minutes: 17,
+          prop: 'Hindi + English Text',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–08m P0 Hindi Lab (Cicely Berry): 1 page Hindi playtext/Premchand. Pass 1: Vowels Only; Pass 2: Consonants Only; Pass 3: full loud read at 80% speed finishing every final consonant.\n08–14m P1 English Read: 1 monologue/editorial at 1m camera (zero throat push), then 5m wall (wider ribs, same pitch).\n14–17m Micro-Load: 20s brisk squats/marching → immediate calm rib-drop → deliver 4 Hindi lines cleanly.'
+        },
+        {
+          id: 'w1-e7',
+          title: 'Brutal Self-Tape Audit',
+          minutes: 5,
+          prop: 'Mic Recorder',
+          isBreathPacer: false,
+          hasRecorder: true,
+          cues: 'Record 60s Hindi + 45s English at 1m camera distance.\nDay 1: Download and save untouched as your Baseline file.\nPlay back immediately: count fumbles, Hindi nukta slips, and English slips; add top 2 blurred words in the Progress tab.'
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'Week 2',
+      daysLabel: 'Days 8–14',
+      days: [8, 9, 10, 11, 12, 13, 14],
+      title: 'Speaker’s Formant & Effortless Carry',
+      goal: 'Build 3000 Hz carrying power via water-bubble SOVT, lock alveolar T/D & voiced Z in English, and eliminate swallowed phrase endings across distance shifts.',
+      exercises: [
+        {
+          id: 'w2-e1',
+          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          minutes: 10,
+          prop: 'Seated · Open Throat',
+          isBreathPacer: true,
+          hasRecorder: false,
+          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale.\nSuspend air with wide lower ribs; zero larynx tension.'
+        },
+        {
+          id: 'w2-e2',
+          title: 'Standing Hum-to-Vowel Bridge',
+          minutes: 2,
+          prop: 'Standing',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '4 resonant "mmm" hums opening cleanly into mmm-maaah / mooo / meee while keeping forward facial buzz.'
+        },
+        {
+          id: 'w2-e3',
+          title: 'Water-Bubble SOVT & Wall Carry',
+          minutes: 8,
+          prop: 'Straw in 3cm Water',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–04m Lax-Vox Water Straw (3cm depth): Blow steady bubbles while sliding pitch and belly-driven accents. Pull straw out → speak 3 everyday lines at that resonated baseline.\n04–08m Count to Wall (5m): Count 1–10 directly to far wall using low ribs + forward buzz, zero throat squeeze.'
+        },
+        {
+          id: 'w2-e4',
+          title: 'Cork Agility & Target Contrasts',
+          minutes: 12,
+          prop: 'Cork + Mirror',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–04m Cork Twisters: Cork in 45s on दस दर्ज़न दरी दर्ज़ी ने दर्ज की & ठाकुर थाली ठोंकें → remove cork, speak briskly.\n04–08m P0 Hindi: Fast contrast sets तार/टार · दाल/ढाल · दिन/दीन · क़ासिम ने क़रीब से ख़बर सुनकर ग़ज़ल और फ़ोन पर फ़ैसला किया.\n08–12m P1 English: Forward ridge T/D (top, time, door, water, better) + throat-buzz Z (sip/zip, price/prize, dogs, words).'
+        },
+        {
+          id: 'w2-e5',
+          title: 'Blind Shadowing (No Transcript)',
+          minutes: 8,
+          prop: 'Audio Clip',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–05m P1 English: Shadow crisp dialogue/podcast without transcript—lock rhythm, reductions, and intonation.\n05–08m P0 Hindi: Shadow a strong Hindi actor’s monologue matching pauses, breath drops, and weight.'
+        },
+        {
+          id: 'w2-e6',
+          title: 'Phrase-Ends, Distance & Adrenaline',
+          minutes: 17,
+          prop: 'Hindi + English Text',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–08m P0 Hindi Phrase-Ends: Underline last word of every sentence on 1 Hindi page. Read at natural tempo; zero fading on final syllables.\n08–13m Distance Game: One Hindi & one English line at 1m, 3m, and 6m—expand via resonance, never pitch climb.\n13–17m Adrenaline-Load: 30s brisk jumping jacks/squats → calm rib-drop → deliver 6 Hindi + 4 English lines cleanly.'
+        },
+        {
+          id: 'w2-e7',
+          title: 'Brutal Self-Tape Audit',
+          minutes: 5,
+          prop: 'Mic Recorder',
+          isBreathPacer: false,
+          hasRecorder: true,
+          cues: 'Record 60s Hindi + 45s English at 1m camera distance.\nAudit: (1) Are final consonants clear? (2) Does 6m take sound fuller rather than angrier? Update Progress Scorecard on Day 14.'
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'Week 3',
+      daysLabel: 'Days 15–21',
+      days: [15, 16, 17, 18, 19, 20, 21],
+      title: 'Tempo Control, Range & Zero Fumbles',
+      goal: 'Stress-test articulation at performance speed, master English word-stress contrast, and run your Day 15 Mid-Point Benchmark directly against Day 1 audio.',
+      exercises: [
+        {
+          id: 'w3-e1',
+          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          minutes: 10,
+          prop: 'Seated · Open Throat',
+          isBreathPacer: true,
+          hasRecorder: false,
+          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale.\nSilent low-rib inhalation, open-throat retention.'
+        },
+        {
+          id: 'w3-e2',
+          title: 'Standing Full-Range Hum Slide',
+          minutes: 2,
+          prop: 'Standing',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: 'Gentle closed-lip hum gliding smoothly across your full comfortable low-to-high pitch range.'
+        },
+        {
+          id: 'w3-e3',
+          title: 'SOVT Pitch Hills & Rib Recoil',
+          minutes: 8,
+          prop: 'Narrow Straw',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–05m Straw Pitch Hills: Big expressive pitch swings through narrow straw → pull straw away mid-line into loud, free speech.\n05–08m Rib Recoil + Hiss: 3 sets of quick silent belly-recoil breaths ("in-drop" between fast lines) + 1 steady 20s+ Long Hiss.'
+        },
+        {
+          id: 'w3-e4',
+          title: 'Over-Articulation & Stress Contrast',
+          minutes: 12,
+          prop: 'Cork + Mirror',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–04m Cork Speed Contrast: Cork in 45s on चंदू के चाचा ने चंदू की चाची को चाँदी के चम्मच से चटनी चटाई → cork out, deliver at 100% speed.\n04–08m P0 Hindi Whisper-Project: Crisp consonant-only whisper of 1 Hindi paragraph (carry 4m, zero voice) → voice naturally.\n08–12m P1 English Stress: Tap strong syllable; shrink weak vowels to "uh": COMputer · imPORtant · PREsent/preSENT · toMORrow + "Very wary weavers watch vines wind west through three thick thorns."'
+        },
+        {
+          id: 'w3-e5',
+          title: 'High-Tempo Shadowing',
+          minutes: 8,
+          prop: 'Audio Clip',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–05m P1 English Fast: Shadow brisk natural dialogue/debate without falling behind or swallowing consonant clusters.\n05–08m P0 Hindi Fast: Shadow rapid Hindi dramatic dialogue keeping nukta and aspiration crisp.'
+        },
+        {
+          id: 'w3-e6',
+          title: 'Three Times Through + Adrenaline',
+          minutes: 17,
+          prop: 'Monologue Script',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–10m Houseman’s Three Times Through (6m Hi + 4m En): Pass 1 = slow surgical consonants; Pass 2 = 100% mental imagery (Sharing the Pictures); Pass 3 = full natural tempo to a listener 6m away.\n10–17m Adrenaline Monologue: 30s high-knees/burpees → immediate calm low-rib drop → deliver 90s Hindi + 45s English with zero fumbles.'
+        },
+        {
+          id: 'w3-e7',
+          title: 'Day 15 Benchmark & Audit',
+          minutes: 5,
+          prop: 'Mic Recorder',
+          isBreathPacer: false,
+          hasRecorder: true,
+          cues: 'Day 15: Re-record exact Day 1 Hindi (60s) + English (45s) benchmark passages.\nPlay Day 1 and Day 15 back-to-back and log all 6 metrics in the Progress tab.'
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: 'Week 4',
+      daysLabel: 'Days 22–30',
+      days: [22, 23, 24, 25, 26, 27, 28, 29, 30],
+      title: 'Stage & Self-Tape Peak Integration',
+      goal: 'Compress warm-ups into a reusable backstage weapon, then spend 45 minutes on surgical fix-lists, unseen cold reads, bilingual switching, and dual-space self-tapes.',
+      exercises: [
+        {
+          id: 'w4-e1',
+          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          minutes: 10,
+          prop: 'Seated · Pre-Show Anchor',
+          isBreathPacer: true,
+          hasRecorder: false,
+          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale to settle adrenaline and open sinuses.'
+        },
+        {
+          id: 'w4-e2',
+          title: 'Backstage SOVT + Cork Burst',
+          minutes: 7,
+          prop: 'Straw + Cork',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–02m: Standing reset + 2 Bhramari hums.\n02–05m: Water/air straw sirens + 2 script lines through straw → pull away into live speech.\n05–07m: 60s cork on dense lines → cork out → Count 1–10 to 6m wall.'
+        },
+        {
+          id: 'w4-e3',
+          title: 'Surgical Fix-List & Code-Switch',
+          minutes: 12,
+          prop: 'Flagged Words Log',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–07m P0 Hindi Fix-List: Drill ONLY the specific Hindi words/nukta/sibilants logged in your Progress tab, embedded inside dramatic sentences.\n07–12m P1 English Fix-List + Bilingual Switch: Drill logged English trouble words, then alternate 2 Hindi lines → 2 English lines seamlessly without losing chest/mask depth.'
+        },
+        {
+          id: 'w4-e4',
+          title: 'Blind Shadowing Polish',
+          minutes: 8,
+          prop: 'Audio Clip',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–05m P1 English: Blind-shadow an unfamiliar dramatic scene or long-form interview.\n05–08m P0 Hindi: Shadow crisp literary/theatrical Hindi prose.'
+        },
+        {
+          id: 'w4-e5',
+          title: 'Unseen Cold Loud Reading',
+          minutes: 12,
+          prop: 'Fresh Newspaper / Play',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '00–07m Unseen Hindi Page: Fresh editorial or Mohan Rakesh / Dharamvir Bharati scene. Eyes 3 words ahead, calm low breaths at punctuation, zero panic on tough words.\n07–12m Unseen English Page: Fresh article/monologue aloud; keep V/W, TH, stress, and phrase ends automatic while acting the meaning.'
+        },
+        {
+          id: 'w4-e6',
+          title: 'Camera vs. Stage Dual-Take Lab',
+          minutes: 8,
+          prop: '1m Camera + 6m Wall',
+          isBreathPacer: false,
+          hasRecorder: false,
+          cues: '20s brisk movement to trigger light stage pulse → perform 90s monologue to phone at 1m camera distance (effortless intimate baseline), then immediately to a 6m far wall (full theatre carry).\nHouseman’s rule: once acting, forget voice technique completely.'
+        },
+        {
+          id: 'w4-e7',
+          title: 'Final Audit & Day 30 Benchmark',
+          minutes: 5,
+          prop: 'Mic Recorder',
+          isBreathPacer: false,
+          hasRecorder: true,
+          cues: 'Review today’s self-tape ruthlessly.\nOn Day 30: Re-record your Day 1 Hindi (60s) + English (45s) passages and log final scores in the Progress tab.'
+        }
+      ]
+    }
+  ];
+
+  const SCORECARD_METRICS = [
+    { key: 'hiss', label: '1. Breath Control', sub: 'Long Hiss (sec)', unit: 's', higherBetter: true },
+    { key: 'ease', label: '2. Baseline Ease', sub: 'Audition volume (1–5)', unit: '/5', higherBetter: true },
+    { key: 'resonance', label: '3. Resonance Carry', sub: 'Post-Nadi Shodhana (1–5)', unit: '/5', higherBetter: true },
+    { key: 'fumbles', label: '4. Fumble Count', sub: 'Errors per 1-min read', unit: '', higherBetter: false },
+    { key: 'hindi', label: '5. P0 Hindi Diction', sub: 'Slips per 60s Hindi', unit: '', higherBetter: false },
+    { key: 'english', label: '6. P1 English Clarity', sub: 'Slips per 45s English', unit: '', higherBetter: false }
+  ];
+
+  const CHECKPOINTS = ['d1', 'w1', 'w2', 'w3', 'd30'];
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function createDefaultState() {
+    const scores = {};
+    SCORECARD_METRICS.forEach(m => {
+      scores[m.key] = { d1: '', w1: '', w2: '', w3: '', d30: '' };
+    });
+    return {
+      updatedAt: 0,
+      settings: {
+        transitionSec: 30,
+        inhaleSec: 4,
+        holdSec: 6,
+        exhaleSec: 8,
+        chimes: true,
+        wakeLock: true,
+        sbUrl: 'https://ktbypavmcgxmegqpgxmp.supabase.co',
+        sbKey: 'sb_publishable_PiX8V_3VSxnws6Wd69gXAA_YNBzDE9q',
+        sbProfile: 'my-voice-30d',
+        autoSync: true
+      },
+      weeks: deepClone(DEFAULT_WEEKS),
+      completedDays: [],
+      scores: scores,
+      flaggedWords: [
+        { id: 'fw-1', lang: 'Hindi P0', text: 'ग़ज़ल / ज़रा / फ़ैसला', done: false },
+        { id: 'fw-2', lang: 'English P1', text: 'very / wary · think / three', done: false }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const base = createDefaultState();
+      const mergedSettings = Object.assign({}, base.settings, parsed.settings || {});
+      if (!mergedSettings.sbUrl) mergedSettings.sbUrl = base.settings.sbUrl;
+      if (!mergedSettings.sbKey) mergedSettings.sbKey = base.settings.sbKey;
+      if (!mergedSettings.sbProfile) mergedSettings.sbProfile = base.settings.sbProfile;
+      return {
+        updatedAt: Number(parsed.updatedAt) || 0,
+        settings: mergedSettings,
+        weeks: Array.isArray(parsed.weeks) && parsed.weeks.length === 4 ? parsed.weeks : base.weeks,
+        completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
+        scores: Object.assign({}, base.scores, parsed.scores || {}),
+        flaggedWords: Array.isArray(parsed.flaggedWords) ? parsed.flaggedWords : base.flaggedWords
+      };
+    } catch (e) {
+      return createDefaultState();
+    }
+  }
+
+  let syncDebounceTimer = null;
+  function saveState(skipCloudPush) {
+    state.updatedAt = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota / sandbox restrictions
+    }
+    if (!skipCloudPush && state.settings.autoSync && isSupabaseReady()) {
+      setCloudPill('Syncing...', 'pending');
+      if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => {
+        pushToSupabase(true);
+      }, 1200);
+    }
+  }
+
+  let state = loadState();
+  let activeView = 'course';
+  let selectedWeekId = 1;
+  let selectedDay = 1;
+  let editorWeekId = 1;
+
+  // Player Runtime State
+  const player = {
+    day: 1,
+    weekId: 1,
+    exIndex: 0,
+    inTransition: false,
+    remainingSec: 600,
+    totalSec: 600,
+    running: false,
+    intervalId: null,
+    breathElapsed: 0,
+    lastBreathPhase: '',
+    wakeLockSentinel: null
+  };
+
+  // Audio Recorder State
+  const recorder = {
+    mediaRecorder: null,
+    chunks: [],
+    recording: false,
+    seconds: 0,
+    timerId: null,
+    audioUrl: null
+  };
+
+  // Web Audio Chime Synthesizer
+  let audioCtx = null;
+  function playChime(type) {
+    if (!state.settings.chimes) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'inhale') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(396, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.48);
+      } else if (type === 'hold') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      } else if (type === 'exhale') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(330, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      } else if (type === 'transition' || type === 'complete') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(type === 'complete' ? 587.33 : 440, now);
+        osc.frequency.exponentialRampToValueAtTime(type === 'complete' ? 880 : 660, now + 0.25);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.start(now);
+        osc.stop(now + 0.72);
+      }
+    } catch (e) {
+      // AudioContext unavailable
+    }
+  }
+
+  // Wake Lock Helpers
+  async function requestWakeLock() {
+    if (!state.settings.wakeLock) return;
+    try {
+      if ('wakeLock' in navigator && !player.wakeLockSentinel) {
+        player.wakeLockSentinel = await navigator.wakeLock.request('screen');
+      }
+    } catch (e) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (player.wakeLockSentinel) {
+        player.wakeLockSentinel.release();
+        player.wakeLockSentinel = null;
+      }
+    } catch (e) {}
+  }
+
+  // Toast & Modal Helpers
+  let toastTimeout = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+
+  let modalCallback = null;
+  function showConfirmModal(title, body, onConfirm) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').textContent = body;
+    modalCallback = onConfirm;
+    document.getElementById('confirm-modal').classList.remove('hidden');
+  }
+
+  document.getElementById('modal-cancel').addEventListener('click', () => {
+    document.getElementById('confirm-modal').classList.add('hidden');
+    modalCallback = null;
+  });
+
+  document.getElementById('modal-confirm').addEventListener('click', () => {
+    document.getElementById('confirm-modal').classList.add('hidden');
+    if (typeof modalCallback === 'function') modalCallback();
+    modalCallback = null;
+  });
+
+  // Utilities
+  function getWeekById(id) {
+    return state.weeks.find(w => w.id === id) || state.weeks[0];
+  }
+
+  function getWeekForDay(day) {
+    return state.weeks.find(w => w.days.includes(day)) || state.weeks[0];
+  }
+
+  function getWeekTotalMinutes(week) {
+    return week.exercises.reduce((sum, ex) => sum + (Number(ex.minutes) || 0), 0);
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function getNextUncompletedDay() {
+    for (let d = 1; d <= 30; d++) {
+      if (!state.completedDays.includes(d)) return d;
+    }
+    return 30;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ==================== NAVIGATION ====================
+  function switchView(viewName) {
+    activeView = viewName;
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+    const target = document.getElementById('view-' + viewName);
+    if (target) target.classList.remove('hidden');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const isAct = btn.dataset.nav === viewName;
+      btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition ' +
+        (isAct ? 'bg-studio-warmSoft text-studio-accent' : 'text-studio-muted hover:text-studio-ink hover:bg-gray-100');
+    });
+
+    document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      const isAct = btn.dataset.nav === viewName;
+      btn.className = 'mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-semibold ' +
+        (isAct ? 'text-studio-accent' : 'text-studio-muted');
+    });
+
+    if (viewName === 'course') renderCourse();
+    if (viewName === 'practice') renderPlayer();
+    if (viewName === 'progress') renderProgress();
+    if (viewName === 'settings') renderSettings();
+  }
+
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.nav));
+  });
+
+  // ==================== RENDER: COURSE ====================
+  function renderHeaderStats() {
+    const done = state.completedDays.length;
+    document.getElementById('streak-pill').textContent = `${done} / 30 Days`;
+    const w1Min = getWeekTotalMinutes(getWeekById(selectedWeekId));
+    document.getElementById('header-subtitle').textContent = `${w1Min} min/day · Hindi P0 & English P1`;
+  }
+
+  function renderCourse() {
+    renderHeaderStats();
+    const nextDay = getNextUncompletedDay();
+    const resumeBtn = document.getElementById('btn-resume-next');
+    resumeBtn.textContent = state.completedDays.length === 30 ? 'Replay Day 30' : `Start Day ${nextDay}`;
+
+    // Week tabs
+    const tabsEl = document.getElementById('week-tabs');
+    tabsEl.innerHTML = state.weeks.map(w => {
+      const isSel = w.id === selectedWeekId;
+      const doneInWeek = w.days.filter(d => state.completedDays.includes(d)).length;
+      return `
+        <button data-week-select="${w.id}" class="text-left p-3 rounded-xl border transition ${
+          isSel
+            ? 'bg-studio-ink text-white border-studio-ink shadow-sm'
+            : 'bg-white text-studio-ink border-studio-border hover:border-studio-muted'
+        }">
+          <div class="flex items-center justify-between text-xs font-semibold ${isSel ? 'text-orange-300' : 'text-studio-accent'}">
+            <span>${escapeHtml(w.name)}</span>
+            <span>${doneInWeek}/${w.days.length}</span>
+          </div>
+          <div class="text-xs mt-0.5 truncate ${isSel ? 'text-gray-200' : 'text-studio-muted'}">${escapeHtml(w.daysLabel)}</div>
+        </button>
+      `;
+    }).join('');
+
+    tabsEl.querySelectorAll('[data-week-select]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedWeekId = Number(btn.dataset.weekSelect);
+        const wk = getWeekById(selectedWeekId);
+        if (!wk.days.includes(selectedDay)) selectedDay = wk.days[0];
+        renderCourse();
+      });
+    });
+
+    const week = getWeekById(selectedWeekId);
+    if (!week.days.includes(selectedDay)) selectedDay = week.days[0];
+    const totalMin = getWeekTotalMinutes(week);
+
+    document.getElementById('week-heading').textContent = `${week.name}: ${week.title}`;
+    document.getElementById('week-goal').textContent = week.goal;
+    document.getElementById('week-total-badge').textContent = `${totalMin} min · ${week.exercises.length} blocks`;
+
+    // Day Grid
+    const dayGrid = document.getElementById('day-grid');
+    dayGrid.innerHTML = week.days.map(d => {
+      const isDone = state.completedDays.includes(d);
+      const isSel = d === selectedDay;
+      const tag = d === 1 ? 'Baseline' : d === 15 ? 'Mid-Check' : d === 30 ? 'Final' : '';
+      return `
+        <button data-day-select="${d}" class="relative p-2.5 rounded-xl border text-center transition ${
+          isSel
+            ? 'border-studio-accent bg-studio-warmSoft ring-2 ring-studio-accent/20'
+            : isDone
+              ? 'border-studio-teal/30 bg-studio-tealSoft/60'
+              : 'border-studio-border bg-white hover:bg-gray-50'
+        }">
+          <div class="text-xs font-bold ${isSel ? 'text-studio-accent' : 'text-studio-ink'}">Day ${d}</div>
+          <div class="text-[11px] mt-0.5 ${isDone ? 'text-studio-teal font-semibold' : 'text-studio-muted'}">
+            ${isDone ? '✓ Done' : (tag || 'Ready')}
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    dayGrid.querySelectorAll('[data-day-select]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedDay = Number(btn.dataset.daySelect);
+        renderCourse();
+      });
+    });
+
+    // Selected Day Preview
+    const isSelectedDone = state.completedDays.includes(selectedDay);
+    document.getElementById('selected-day-title').textContent = `Day ${selectedDay} Schedule (${totalMin} min)`;
+    document.getElementById('selected-day-meta').textContent =
+      `Includes ${state.settings.transitionSec}s transition between blocks · ${state.settings.inhaleSec}-${state.settings.holdSec}-${state.settings.exhaleSec} Nadi Shodhana`;
+
+    const toggleDoneBtn = document.getElementById('btn-toggle-day-done');
+    toggleDoneBtn.textContent = isSelectedDone ? '✓ Completed (Undo)' : 'Mark Complete';
+
+    const previewEl = document.getElementById('day-exercise-preview');
+    previewEl.innerHTML = week.exercises.map((ex, idx) => `
+      <div class="p-3 bg-white flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <span class="w-6 h-6 rounded-full bg-studio-bg border border-studio-border text-xs font-bold text-studio-muted flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-studio-ink">${escapeHtml(ex.title)}</div>
+            <div class="hi-text text-xs text-studio-muted line-clamp-2 mt-0.5">${escapeHtml(ex.cues.split('\n')[0])}</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="font-mono text-xs font-bold text-studio-accent">${ex.minutes}m</div>
+          ${ex.prop ? `<div class="text-[10px] text-studio-muted mt-0.5">${escapeHtml(ex.prop)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('btn-resume-next').addEventListener('click', () => {
+    const nextDay = getNextUncompletedDay();
+    startDayPractice(nextDay);
+  });
+
+  document.getElementById('btn-start-selected-day').addEventListener('click', () => {
+    startDayPractice(selectedDay);
+  });
+
+  document.getElementById('btn-toggle-day-done').addEventListener('click', () => {
+    toggleDayCompletion(selectedDay);
+    renderCourse();
+  });
+
+  function toggleDayCompletion(day, forceDone) {
+    const exists = state.completedDays.includes(day);
+    if (forceDone === true && !exists) {
+      state.completedDays.push(day);
+      state.completedDays.sort((a, b) => a - b);
+    } else if (forceDone === undefined) {
+      if (exists) {
+        state.completedDays = state.completedDays.filter(d => d !== day);
+      } else {
+        state.completedDays.push(day);
+        state.completedDays.sort((a, b) => a - b);
+      }
+    }
+    saveState();
+    renderHeaderStats();
+  }
+
+  // ==================== PRACTICE PLAYER ====================
+  function startDayPractice(day) {
+    stopTimer();
+    const wk = getWeekForDay(day);
+    selectedWeekId = wk.id;
+    selectedDay = day;
+    player.day = day;
+    player.weekId = wk.id;
+    player.exIndex = 0;
+    player.inTransition = false;
+    loadExerciseIntoPlayer(0, false);
+    switchView('practice');
+  }
+
+  function loadExerciseIntoPlayer(index, autoStart) {
+    stopTimer();
+    const wk = getWeekById(player.weekId);
+    if (!wk.exercises.length) return;
+    const clamped = Math.max(0, Math.min(index, wk.exercises.length - 1));
+    player.exIndex = clamped;
+    player.inTransition = false;
+    const ex = wk.exercises[clamped];
+    const sec = Math.max(10, Math.round((Number(ex.minutes) || 1) * 60));
+    player.totalSec = sec;
+    player.remainingSec = sec;
+    player.breathElapsed = 0;
+    player.lastBreathPhase = '';
+    renderPlayer();
+    if (autoStart) startTimer();
+  }
+
+  function startTransitionTo(nextIndex) {
+    stopTimer();
+    const tSec = Number(state.settings.transitionSec) || 0;
+    if (tSec <= 0) {
+      loadExerciseIntoPlayer(nextIndex, true);
+      return;
+    }
+    player.exIndex = nextIndex;
+    player.inTransition = true;
+    player.totalSec = tSec;
+    player.remainingSec = tSec;
+    playChime('transition');
+    renderPlayer();
+    startTimer();
+  }
+
+  function startTimer() {
+    if (player.running) return;
+    player.running = true;
+    requestWakeLock();
+    if (!player.inTransition) {
+      const ex = getCurrentExercise();
+      if (ex && ex.isBreathPacer && player.breathElapsed === 0) {
+        playChime('inhale');
+        player.lastBreathPhase = 'inhale';
+      }
+    }
+    player.intervalId = setInterval(tickPlayer, 1000);
+    renderPlayerControls();
+  }
+
+  function stopTimer() {
+    player.running = false;
+    if (player.intervalId) {
+      clearInterval(player.intervalId);
+      player.intervalId = null;
+    }
+    releaseWakeLock();
+    renderPlayerControls();
+  }
+
+  function getCurrentExercise() {
+    const wk = getWeekById(player.weekId);
+    return wk.exercises[player.exIndex] || null;
+  }
+
+  function tickPlayer() {
+    if (player.remainingSec <= 1) {
+      player.remainingSec = 0;
+      const wk = getWeekById(player.weekId);
+      if (player.inTransition) {
+        playChime('transition');
+        loadExerciseIntoPlayer(player.exIndex, true);
+      } else if (player.exIndex < wk.exercises.length - 1) {
+        startTransitionTo(player.exIndex + 1);
+      } else {
+        stopTimer();
+        playChime('complete');
+        toggleDayCompletion(player.day, true);
+        showToast(`Day ${player.day} completed! Great work.`);
+        if (state.settings.autoSync && isSupabaseReady()) {
+          pushToSupabase(true);
+        }
+        renderPlayer();
+      }
+      return;
+    }
+
+    player.remainingSec -= 1;
+    if (!player.inTransition) {
+      const ex = getCurrentExercise();
+      if (ex && ex.isBreathPacer) {
+        player.breathElapsed += 1;
+        updateBreathPacerUI(true);
+      }
+    }
+    updateTimerDisplayOnly();
+  }
+
+  function updateBreathPacerUI(triggerChime) {
+    const inh = Math.max(1, Number(state.settings.inhaleSec) || 4);
+    const hld = Math.max(0, Number(state.settings.holdSec) || 6);
+    const exh = Math.max(1, Number(state.settings.exhaleSec) || 8);
+    const halfCycle = inh + hld + exh;
+    const fullCycle = halfCycle * 2;
+    const posInFull = player.breathElapsed % fullCycle;
+    const isFirstHalf = posInFull < halfCycle;
+    const pos = posInFull % halfCycle;
+
+    let phase = 'inhale';
+    let phaseLabel = 'Inhale';
+    let secLeft = inh - pos;
+    let scale = 1.28;
+    let orbBg = 'rgba(20, 89, 87, 0.22)';
+
+    if (pos < inh) {
+      phase = 'inhale';
+      phaseLabel = 'Inhale';
+      secLeft = inh - pos;
+      scale = 1.32;
+      orbBg = 'rgba(20, 89, 87, 0.25)';
+    } else if (pos < inh + hld) {
+      phase = 'hold';
+      phaseLabel = 'Hold · Open';
+      secLeft = (inh + hld) - pos;
+      scale = 1.32;
+      orbBg = 'rgba(184, 74, 39, 0.22)';
+    } else {
+      phase = 'exhale';
+      phaseLabel = 'Exhale';
+      secLeft = halfCycle - pos;
+      scale = 0.85;
+      orbBg = 'rgba(20, 89, 87, 0.12)';
+    }
+
+    if (triggerChime && phase !== player.lastBreathPhase) {
+      player.lastBreathPhase = phase;
+      playChime(phase);
+    }
+
+    document.getElementById('breath-ratio-label').textContent = `${inh}s In · ${hld}s Hold · ${exh}s Out`;
+    document.getElementById('breath-nostril-label').textContent = isFirstHalf ? 'Left In → Right Out' : 'Right In → Left Out';
+    document.getElementById('breath-phase-text').textContent = player.running ? phaseLabel : 'Paused';
+    document.getElementById('breath-phase-sec').textContent = String(secLeft);
+    const orb = document.getElementById('breath-orb');
+    orb.style.transform = `scale(${player.running ? scale : 1})`;
+    orb.style.backgroundColor = orbBg;
+  }
+
+  function updateTimerDisplayOnly() {
+    if (player.inTransition) {
+      document.getElementById('transition-countdown').textContent = formatMMSS(player.remainingSec);
+      return;
+    }
+    document.getElementById('timer-display').textContent = formatMMSS(player.remainingSec);
+    const ring = document.getElementById('timer-ring');
+    const circumference = 326.73;
+    const ratio = player.totalSec > 0 ? (player.remainingSec / player.totalSec) : 0;
+    ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+  }
+
+  function renderPlayerControls() {
+    const playBtn = document.getElementById('btn-play-pause');
+    playBtn.textContent = player.running ? 'Pause' : (player.remainingSec < player.totalSec ? 'Resume' : 'Start Timer');
+    document.getElementById('timer-state-text').textContent = player.running ? 'Running' : 'Paused';
+    document.getElementById('btn-toggle-sound').textContent = `Chimes: ${state.settings.chimes ? 'On' : 'Off'}`;
+  }
+
+  function renderPlayer() {
+    const wk = getWeekById(player.weekId);
+    const ex = getCurrentExercise();
+    if (!ex) return;
+
+    const totalMin = getWeekTotalMinutes(wk);
+    const remBlocksMin = wk.exercises.slice(player.exIndex + 1).reduce((s, e) => s + (Number(e.minutes) || 0), 0);
+    const totalLeftMin = Math.ceil((player.remainingSec / 60) + remBlocksMin);
+
+    document.getElementById('player-day-label').textContent = `Day ${player.day} · ${wk.name}`;
+    document.getElementById('player-overall-progress').textContent =
+      `Block ${player.exIndex + 1} of ${wk.exercises.length} · ~${totalLeftMin} min left`;
+    document.getElementById('queue-total-time').textContent = `${totalMin} min total`;
+
+    const phaseBadge = document.getElementById('player-phase-badge');
+    const transPanel = document.getElementById('transition-panel');
+    const breathPanel = document.getElementById('breath-pacer-panel');
+    const stdTimerPanel = document.getElementById('standard-timer-panel');
+    const propBadge = document.getElementById('player-prop-badge');
+
+    document.getElementById('player-ex-title').textContent = player.inTransition ? `Up Next: ${ex.title}` : ex.title;
+    if (ex.prop) {
+      propBadge.textContent = ex.prop;
+      propBadge.classList.remove('hidden');
+    } else {
+      propBadge.classList.add('hidden');
+    }
+
+    if (player.inTransition) {
+      phaseBadge.textContent = '30s Transition';
+      phaseBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-studio-tealSoft text-studio-teal mb-1.5';
+      transPanel.classList.remove('hidden');
+      breathPanel.classList.add('hidden');
+      stdTimerPanel.classList.add('hidden');
+      document.getElementById('transition-next-info').textContent =
+        `Next (${ex.minutes} min): ${ex.title}${ex.prop ? ' · Prop: ' + ex.prop : ''}`;
+    } else {
+      phaseBadge.textContent = `Block ${player.exIndex + 1} · ${ex.minutes} min`;
+      phaseBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-studio-warmSoft text-studio-accent mb-1.5';
+      transPanel.classList.add('hidden');
+      stdTimerPanel.classList.remove('hidden');
+      if (ex.isBreathPacer) {
+        breathPanel.classList.remove('hidden');
+        updateBreathPacerUI(false);
+      } else {
+        breathPanel.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('player-ex-cues').textContent = ex.cues;
+
+    // Show active flagged words on diction/fix-list blocks
+    const activeWords = state.flaggedWords.filter(w => !w.done);
+    const flaggedBox = document.getElementById('player-flagged-words');
+    const showWords = activeWords.length > 0 && /diction|cork|fix-list|sound|articulation|audit/i.test(ex.title);
+    if (showWords) {
+      flaggedBox.classList.remove('hidden');
+      document.getElementById('player-flagged-list').innerHTML = activeWords.map(w =>
+        `<span class="px-2 py-0.5 rounded-md bg-white border border-studio-accent/25 text-xs font-semibold">${escapeHtml(w.lang)}: ${escapeHtml(w.text)}</span>`
+      ).join('');
+    } else {
+      flaggedBox.classList.add('hidden');
+    }
+
+    // Auto-show recorder panel on audit block
+    const recPanel = document.getElementById('recorder-panel');
+    if (ex.hasRecorder) {
+      recPanel.classList.remove('hidden');
+    }
+
+    updateTimerDisplayOnly();
+    renderPlayerControls();
+
+    // Render Queue
+    const queueEl = document.getElementById('player-queue');
+    queueEl.innerHTML = wk.exercises.map((item, idx) => {
+      const isCur = idx === player.exIndex;
+      const isPast = idx < player.exIndex;
+      return `
+        <button data-jump-ex="${idx}" class="w-full text-left p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${
+          isCur
+            ? 'border-studio-accent bg-studio-warmSoft'
+            : isPast
+              ? 'border-studio-border bg-gray-50 opacity-75'
+              : 'border-studio-border bg-white hover:bg-gray-50'
+        }">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+              isCur ? 'bg-studio-accent text-white' : isPast ? 'bg-studio-teal text-white' : 'bg-gray-100 text-studio-muted'
+            }">${isPast ? '✓' : idx + 1}</span>
+            <span class="text-xs font-semibold text-studio-ink truncate">${escapeHtml(item.title)}</span>
+          </div>
+          <span class="font-mono text-xs font-bold ${isCur ? 'text-studio-accent' : 'text-studio-muted'} shrink-0">${item.minutes}m</span>
+        </button>
+      `;
+    }).join('');
+
+    queueEl.querySelectorAll('[data-jump-ex]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loadExerciseIntoPlayer(Number(btn.dataset.jumpEx), false);
+      });
+    });
+  }
+
+  // Player Button Events
+  document.getElementById('btn-back-course').addEventListener('click', () => {
+    stopTimer();
+    switchView('course');
+  });
+
+  document.getElementById('btn-play-pause').addEventListener('click', () => {
+    if (player.running) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+    if (!player.inTransition && getCurrentExercise()?.isBreathPacer) {
+      updateBreathPacerUI(false);
+    }
+  });
+
+  document.getElementById('btn-prev-ex').addEventListener('click', () => {
+    loadExerciseIntoPlayer(Math.max(0, player.exIndex - 1), false);
+  });
+
+  document.getElementById('btn-next-ex').addEventListener('click', () => {
+    const wk = getWeekById(player.weekId);
+    if (player.inTransition) {
+      loadExerciseIntoPlayer(player.exIndex, true);
+    } else if (player.exIndex < wk.exercises.length - 1) {
+      startTransitionTo(player.exIndex + 1);
+    } else {
+      stopTimer();
+      toggleDayCompletion(player.day, true);
+      showToast(`Day ${player.day} marked complete!`);
+    }
+  });
+
+  document.getElementById('btn-skip-transition').addEventListener('click', () => {
+    loadExerciseIntoPlayer(player.exIndex, true);
+  });
+
+  document.getElementById('btn-add-min').addEventListener('click', () => {
+    player.remainingSec += 60;
+    player.totalSec += 60;
+    updateTimerDisplayOnly();
+    showToast('Added +1 minute to current block');
+  });
+
+  document.getElementById('btn-restart-ex').addEventListener('click', () => {
+    loadExerciseIntoPlayer(player.exIndex, false);
+  });
+
+  document.getElementById('btn-finish-day-now').addEventListener('click', () => {
+    stopTimer();
+    toggleDayCompletion(player.day, true);
+    showToast(`Day ${player.day} marked complete!`);
+    if (state.settings.autoSync && isSupabaseReady()) {
+      pushToSupabase(true);
+    }
+  });
+
+  document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+    state.settings.chimes = !state.settings.chimes;
+    saveState();
+    renderPlayerControls();
+  });
+
+  document.getElementById('btn-toggle-rec-panel').addEventListener('click', () => {
+    document.getElementById('recorder-panel').classList.toggle('hidden');
+  });
+
+  // ==================== IN-BROWSER AUDIO RECORDER ====================
+  document.getElementById('btn-rec-toggle').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-rec-toggle');
+    const status = document.getElementById('rec-status');
+    const playback = document.getElementById('rec-playback');
+    const dlLink = document.getElementById('btn-rec-download');
+
+    if (recorder.recording) {
+      try {
+        recorder.mediaRecorder.stop();
+      } catch (e) {}
+      recorder.recording = false;
+      if (recorder.timerId) clearInterval(recorder.timerId);
+      btn.textContent = 'Start Recording';
+      btn.className = 'px-4 py-2 rounded-xl bg-studio-accent text-white text-xs font-bold hover:bg-studio-accentDark transition';
+      status.textContent = 'Processing audio...';
+      return;
+    }
+
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Microphone API unavailable in this browser.';
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorder.chunks = [];
+      recorder.seconds = 0;
+      document.getElementById('rec-timer').textContent = '00:00';
+      const mr = new MediaRecorder(stream);
+      recorder.mediaRecorder = mr;
+
+      mr.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recorder.chunks.push(ev.data);
+      };
+      mr.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(recorder.chunks, { type: 'audio/webm' });
+        if (recorder.audioUrl) URL.revokeObjectURL(recorder.audioUrl);
+        recorder.audioUrl = URL.createObjectURL(blob);
+        playback.src = recorder.audioUrl;
+        playback.classList.remove('hidden');
+        dlLink.href = recorder.audioUrl;
+        dlLink.download = `voice-day${player.day}-audit.webm`;
+        dlLink.classList.remove('hidden');
+        status.textContent = 'Ready for playback.';
+      };
+
+      mr.start();
+      recorder.recording = true;
+      btn.textContent = 'Stop Recording';
+      btn.className = 'px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold transition';
+      status.textContent = 'Recording live...';
+      recorder.timerId = setInterval(() => {
+        recorder.seconds += 1;
+        document.getElementById('rec-timer').textContent = formatMMSS(recorder.seconds);
+      }, 1000);
+    } catch (err) {
+      status.textContent = 'Mic access blocked or unavailable—use your phone Voice Memo app instead.';
+    }
+  });
+
+  // ==================== RENDER: PROGRESS SCORECARD ====================
+  function renderProgress() {
+    const tbody = document.getElementById('scorecard-tbody');
+    tbody.innerHTML = SCORECARD_METRICS.map(m => {
+      const row = state.scores[m.key] || {};
+      const vals = CHECKPOINTS.map(cp => row[cp]).filter(v => v !== '' && !isNaN(Number(v)));
+      let deltaHtml = '<span class="text-xs text-studio-muted">—</span>';
+      if (vals.length >= 2) {
+        const diff = Number(vals[vals.length - 1]) - Number(vals[0]);
+        const improved = m.higherBetter ? diff > 0 : diff < 0;
+        const sign = diff > 0 ? '+' : '';
+        deltaHtml = `<span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
+          diff === 0 ? 'bg-gray-100 text-studio-muted' : improved ? 'bg-studio-tealSoft text-studio-teal' : 'bg-studio-warmSoft text-studio-accent'
+        }">${sign}${diff}${m.unit}</span>`;
+      }
+      return `
+        <tr>
+          <td class="py-2.5 pr-3">
+            <div class="font-semibold text-studio-ink">${escapeHtml(m.label)}</div>
+            <div class="text-xs text-studio-muted">${escapeHtml(m.sub)}</div>
+          </td>
+          ${CHECKPOINTS.map(cp => `
+            <td class="py-2 px-1.5 text-center">
+              <input data-score-key="${m.key}" data-score-cp="${cp}" type="number" step="any" value="${escapeHtml(row[cp] ?? '')}" placeholder="—"
+                class="w-16 text-center px-1.5 py-1.5 rounded-lg border border-studio-border text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-studio-teal/30">
+            </td>
+          `).join('')}
+          <td class="py-2.5 pl-2 text-right">${deltaHtml}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-score-key]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const k = inp.dataset.scoreKey;
+        const cp = inp.dataset.scoreCp;
+        if (!state.scores[k]) state.scores[k] = {};
+        state.scores[k][cp] = inp.value;
+        saveState();
+        renderProgress();
+      });
+    });
+
+    // Flagged Words
+    const wordsEl = document.getElementById('words-list');
+    if (!state.flaggedWords.length) {
+      wordsEl.innerHTML = '<div class="text-xs text-studio-muted">No flagged words yet. Add blurred words after each self-tape audit.</div>';
+    } else {
+      wordsEl.innerHTML = state.flaggedWords.map(w => `
+        <div class="p-3 rounded-xl border border-studio-border flex items-center justify-between gap-2 ${w.done ? 'bg-gray-50 opacity-65' : 'bg-white'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" data-toggle-word="${w.id}" ${w.done ? 'checked' : ''} class="w-4 h-4 accent-[#145957] shrink-0 cursor-pointer">
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-studio-warmSoft text-studio-accent mr-1.5">${escapeHtml(w.lang)}</span>
+              <span class="hi-text text-sm font-semibold text-studio-ink ${w.done ? 'line-through' : ''}">${escapeHtml(w.text)}</span>
+            </div>
+          </div>
+          <button data-del-word="${w.id}" class="text-xs text-studio-muted hover:text-studio-accent font-semibold px-2 py-1">Remove</button>
+        </div>
+      `).join('');
+
+      wordsEl.querySelectorAll('[data-toggle-word]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = state.flaggedWords.find(x => x.id === cb.dataset.toggleWord);
+          if (item) item.done = cb.checked;
+          saveState();
+          renderProgress();
+        });
+      });
+
+      wordsEl.querySelectorAll('[data-del-word]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.flaggedWords = state.flaggedWords.filter(x => x.id !== btn.dataset.delWord);
+          saveState();
+          renderProgress();
+        });
+      });
+    }
+  }
+
+  document.getElementById('btn-save-scores').addEventListener('click', () => {
+    saveState();
+    showToast('Weekly scorecard saved!');
+  });
+
+  document.getElementById('btn-add-word').addEventListener('click', () => {
+    const lang = document.getElementById('input-word-lang').value;
+    const inp = document.getElementById('input-word-text');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    state.flaggedWords.unshift({ id: 'fw-' + Date.now(), lang, text: txt, done: false });
+    inp.value = '';
+    saveState();
+    renderProgress();
+    showToast('Added to flagged words log');
+  });
+
+  // ==================== RENDER: SETTINGS & ROUTINE EDITOR ====================
+  function renderSettings() {
+    document.getElementById('set-transition').value = state.settings.transitionSec;
+    document.getElementById('set-inhale').value = state.settings.inhaleSec;
+    document.getElementById('set-hold').value = state.settings.holdSec;
+    document.getElementById('set-exhale').value = state.settings.exhaleSec;
+    document.getElementById('set-chimes').checked = !!state.settings.chimes;
+    document.getElementById('set-wakelock').checked = !!state.settings.wakeLock;
+    document.getElementById('set-sb-url').value = state.settings.sbUrl || '';
+    document.getElementById('set-sb-key').value = state.settings.sbKey || '';
+    document.getElementById('set-autosync').checked = !!state.settings.autoSync;
+    renderAuthUI();
+
+    // Editor Week Tabs
+    const edTabs = document.getElementById('editor-week-tabs');
+    edTabs.innerHTML = state.weeks.map(w => `
+      <button data-ed-week="${w.id}" class="py-2 rounded-xl text-xs font-bold border transition ${
+        w.id === editorWeekId ? 'bg-studio-ink text-white border-studio-ink' : 'bg-white text-studio-ink border-studio-border hover:bg-gray-50'
+      }">${escapeHtml(w.name)}</button>
+    `).join('');
+
+    edTabs.querySelectorAll('[data-ed-week]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        editorWeekId = Number(btn.dataset.edWeek);
+        renderSettings();
+      });
+    });
+
+    const wk = getWeekById(editorWeekId);
+    document.getElementById('editor-total-min').textContent = `${getWeekTotalMinutes(wk)} min total`;
+
+    const listEl = document.getElementById('editor-exercises-list');
+    listEl.innerHTML = wk.exercises.map((ex, idx) => `
+      <div class="rounded-xl border border-studio-border bg-studio-bg/60 p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-studio-muted">Block ${idx + 1}</span>
+          <div class="flex items-center gap-1.5">
+            <button data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white border border-studio-border text-xs font-semibold disabled:opacity-40">↑</button>
+            <button data-move-dn="${idx}" ${idx === wk.exercises.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white border border-studio-border text-xs font-semibold disabled:opacity-40">↓</button>
+            <button data-del-ex="${idx}" class="px-2.5 py-1 rounded bg-white border border-studio-border text-xs font-semibold text-studio-accent hover:bg-studio-warmSoft">Delete</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-6">
+            <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Exercise Title</label>
+            <input data-ex-field="title" data-ex-idx="${idx}" type="text" value="${escapeHtml(ex.title)}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm font-semibold">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Minutes</label>
+            <input data-ex-field="minutes" data-ex-idx="${idx}" type="number" min="1" max="90" value="${ex.minutes}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm font-semibold">
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Prop / Tag</label>
+            <input data-ex-field="prop" data-ex-idx="${idx}" type="text" value="${escapeHtml(ex.prop || '')}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Cues &amp; Drill Text</label>
+          <textarea data-ex-field="cues" data-ex-idx="${idx}" rows="2" class="hi-text w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-xs leading-relaxed">${escapeHtml(ex.cues)}</textarea>
+        </div>
+        <div class="flex flex-wrap gap-4 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" data-ex-field="isBreathPacer" data-ex-idx="${idx}" ${ex.isBreathPacer ? 'checked' : ''} class="accent-[#145957]">
+            Use 4-6-8 Breath Pacer
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" data-ex-field="hasRecorder" data-ex-idx="${idx}" ${ex.hasRecorder ? 'checked' : ''} class="accent-[#145957]">
+            Auto-open Mic Recorder
+          </label>
+        </div>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('[data-ex-field]').forEach(el => {
+      el.addEventListener('change', () => {
+        const idx = Number(el.dataset.exIdx);
+        const field = el.dataset.exField;
+        const target = wk.exercises[idx];
+        if (!target) return;
+        if (el.type === 'checkbox') {
+          target[field] = el.checked;
+        } else if (field === 'minutes') {
+          target[field] = Math.max(1, Number(el.value) || 1);
+        } else {
+          target[field] = el.value;
+        }
+        saveState();
+        document.getElementById('editor-total-min').textContent = `${getWeekTotalMinutes(wk)} min total`;
+        renderHeaderStats();
+      });
+    });
+
+    listEl.querySelectorAll('[data-move-up]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.moveUp);
+        if (idx <= 0) return;
+        const arr = wk.exercises;
+        [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+        saveState();
+        renderSettings();
+      });
+    });
+
+    listEl.querySelectorAll('[data-move-dn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.moveDn);
+        if (idx >= wk.exercises.length - 1) return;
+        const arr = wk.exercises;
+        [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+        saveState();
+        renderSettings();
+      });
+    });
+
+    listEl.querySelectorAll('[data-del-ex]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.delEx);
+        if (wk.exercises.length <= 1) {
+          showToast('A week must keep at least 1 exercise.');
+          return;
+        }
+        wk.exercises.splice(idx, 1);
+        saveState();
+        renderSettings();
+        showToast('Exercise removed');
+      });
+    });
+  }
+
+  // Global Setting Input Listeners
+  ['set-transition', 'set-inhale', 'set-hold', 'set-exhale'].forEach(id => {
+    document.getElementById(id).addEventListener('change', (e) => {
+      const val = Number(e.target.value);
+      if (id === 'set-transition') state.settings.transitionSec = Math.max(0, Math.min(120, isNaN(val) ? 30 : val));
+      if (id === 'set-inhale') state.settings.inhaleSec = Math.max(2, Math.min(12, isNaN(val) ? 4 : val));
+      if (id === 'set-hold') state.settings.holdSec = Math.max(0, Math.min(16, isNaN(val) ? 6 : val));
+      if (id === 'set-exhale') state.settings.exhaleSec = Math.max(2, Math.min(16, isNaN(val) ? 8 : val));
+      saveState();
+      showToast('Timer settings updated');
+    });
+  });
+
+  document.getElementById('set-chimes').addEventListener('change', (e) => {
+    state.settings.chimes = e.target.checked;
+    saveState();
+  });
+
+  document.getElementById('set-wakelock').addEventListener('change', (e) => {
+    state.settings.wakeLock = e.target.checked;
+    saveState();
+  });
+
+  document.getElementById('set-autosync').addEventListener('change', (e) => {
+    state.settings.autoSync = e.target.checked;
+    saveState();
+  });
+
+  document.getElementById('btn-add-exercise').addEventListener('click', () => {
+    const wk = getWeekById(editorWeekId);
+    wk.exercises.push({
+      id: 'ex-' + Date.now(),
+      title: 'Custom Vocal Drill',
+      minutes: 5,
+      prop: '',
+      isBreathPacer: false,
+      hasRecorder: false,
+      cues: 'Add your custom instructions, Hindi/English lines, or targets here.'
+    });
+    saveState();
+    renderSettings();
+    showToast('Added new exercise block');
+  });
+
+  document.getElementById('btn-reset-week').addEventListener('click', () => {
+    const wk = getWeekById(editorWeekId);
+    showConfirmModal(
+      `Reset ${wk.name}?`,
+      `This will restore ${wk.name}'s exercises back to the default 62-minute routine.`,
+      () => {
+        const def = DEFAULT_WEEKS.find(w => w.id === editorWeekId);
+        if (def) {
+          const idx = state.weeks.findIndex(w => w.id === editorWeekId);
+          state.weeks[idx] = deepClone(def);
+          saveState();
+          renderSettings();
+          showToast(`${wk.name} restored to default`);
+        }
+      }
+    );
+  });
+
+  // ==================== CROSS-DEVICE SUPABASE AUTH & SYNC ====================
+  let sbClient = null;
+  let currentUser = null;
+
+  function isSupabaseConfigured() {
+    const u = (state.settings.sbUrl || '').trim();
+    const k = (state.settings.sbKey || '').trim();
+    return u.startsWith('https://') && k.length > 10;
+  }
+
+  function isSupabaseReady() {
+    return !!(sbClient && currentUser);
+  }
+
+  function initSupabaseClient() {
+    sbClient = null;
+    if (!isSupabaseConfigured()) return null;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
+    try {
+      sbClient = window.supabase.createClient(
+        state.settings.sbUrl.trim().replace(/\/+$/, ''),
+        state.settings.sbKey.trim()
+      );
+      return sbClient;
+    } catch (e) {
+      sbClient = null;
+      return null;
+    }
+  }
+
+  function setCloudPill(text, mode) {
+    const pill = document.getElementById('cloud-pill');
+    if (!pill) return;
+    pill.textContent = text;
+    const base = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold hover:opacity-85 transition cursor-pointer ';
+    if (mode === 'ok') {
+      pill.className = base + 'bg-studio-tealSoft text-studio-teal';
+    } else if (mode === 'pending') {
+      pill.className = base + 'bg-studio-warmSoft text-studio-accent';
+    } else if (mode === 'err') {
+      pill.className = base + 'bg-red-50 text-red-700';
+    } else {
+      pill.className = base + 'bg-gray-100 text-studio-muted';
+    }
+  }
+
+  function renderAuthUI() {
+    const outBox = document.getElementById('sb-auth-signed-out');
+    const inBox = document.getElementById('sb-auth-signed-in');
+    const emailEl = document.getElementById('sb-user-email');
+    if (!outBox || !inBox) return;
+    if (currentUser) {
+      outBox.classList.add('hidden');
+      inBox.classList.remove('hidden');
+      if (emailEl) emailEl.textContent = currentUser.email || 'Authenticated User';
+    } else {
+      outBox.classList.remove('hidden');
+      inBox.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('cloud-pill').addEventListener('click', () => {
+    switchView('settings');
+    if (!currentUser) {
+      const emailInp = document.getElementById('sb-login-email');
+      if (emailInp) setTimeout(() => emailInp.focus(), 50);
+    }
+  });
+
+  async function handleSignIn() {
+    const status = document.getElementById('sync-status');
+    const email = (document.getElementById('sb-login-email').value || '').trim();
+    const password = document.getElementById('sb-login-password').value || '';
+    if (!email || !password) {
+      showToast('Enter your email and password to sign in.');
+      return;
+    }
+    if (!sbClient && !initSupabaseClient()) {
+      if (status) status.textContent = 'Supabase SDK unavailable—check your internet connection or project credentials.';
+      showToast('Could not initialize Supabase client.');
+      return;
+    }
+    try {
+      setCloudPill('Signing in...', 'pending');
+      if (status) status.textContent = 'Signing in to Supabase...';
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      currentUser = data.user || (data.session && data.session.user) || null;
+      document.getElementById('sb-login-password').value = '';
+      renderAuthUI();
+      showToast('Signed in! Syncing progress...');
+      const pulled = await pullFromSupabase(true);
+      if (!pulled) {
+        await pushToSupabase(false);
+      }
+    } catch (err) {
+      currentUser = null;
+      renderAuthUI();
+      setCloudPill('Sign In to Sync', 'local');
+      const msg = (err && err.message) ? err.message : 'Sign-in failed.';
+      if (status) status.textContent = 'Sign-in failed: ' + msg;
+      showToast(msg);
+    }
+  }
+
+  document.getElementById('btn-sb-signin').addEventListener('click', handleSignIn);
+  document.getElementById('sb-login-password').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleSignIn();
+  });
+
+  document.getElementById('btn-sb-signout').addEventListener('click', async () => {
+    const status = document.getElementById('sync-status');
+    try {
+      if (sbClient) await sbClient.auth.signOut();
+    } catch (e) {}
+    currentUser = null;
+    renderAuthUI();
+    setCloudPill('Sign In to Sync', 'local');
+    if (status) status.textContent = 'Signed out. Progress still saves locally on this device.';
+    showToast('Signed out of cloud sync');
+  });
+
+  document.getElementById('btn-save-sb').addEventListener('click', async () => {
+    const url = document.getElementById('set-sb-url').value.trim().replace(/\/+$/, '');
+    const key = document.getElementById('set-sb-key').value.trim();
+    if (!url.startsWith('https://') || !key) {
+      showToast('Enter a valid https:// Supabase URL and Publishable Key.');
+      return;
+    }
+    state.settings.sbUrl = url;
+    state.settings.sbKey = key;
+    saveState(true);
+    currentUser = null;
+    initSupabaseClient();
+    await initSupabaseAuth();
+    showToast('Supabase project credentials updated');
+  });
+
+  async function pushToSupabase(silent) {
+    const status = document.getElementById('sync-status');
+    if (!isSupabaseReady()) {
+      if (!silent) showToast('Sign in first to sync with Supabase.');
+      return false;
+    }
+    try {
+      setCloudPill('Syncing...', 'pending');
+      if (status) status.textContent = 'Saving to Supabase cloud...';
+      const payloadToStore = deepClone(state);
+      payloadToStore.settings.sbKey = '';
+      const { error } = await sbClient
+        .from('voice_studio_state')
+        .upsert({
+          user_id: currentUser.id,
+          payload: payloadToStore,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+      if (error) throw error;
+      setCloudPill('Cloud Synced', 'ok');
+      if (status) status.textContent = `Synced to cloud at ${new Date().toLocaleTimeString()}.`;
+      if (!silent) showToast('Synced to Supabase cloud!');
+      return true;
+    } catch (err) {
+      setCloudPill('Sync Error', 'err');
+      const msg = (err && err.message) ? err.message : 'Check your SQL table & RLS policy.';
+      if (status) status.textContent = 'Push failed: ' + msg;
+      if (!silent) showToast('Push failed: ' + msg);
+      return false;
+    }
+  }
+
+  async function pullFromSupabase(onlyIfNewer) {
+    const status = document.getElementById('sync-status');
+    if (!isSupabaseReady()) {
+      if (!onlyIfNewer) showToast('Sign in first to pull from Supabase.');
+      return false;
+    }
+    try {
+      setCloudPill('Syncing...', 'pending');
+      if (status) status.textContent = 'Checking Supabase cloud...';
+      const { data, error } = await sbClient
+        .from('voice_studio_state')
+        .select('payload, updated_at')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (data && data.payload) {
+        const remote = data.payload;
+        const remoteTime = Number(remote.updatedAt) || Date.parse(data.updated_at) || 0;
+        if (onlyIfNewer && remoteTime <= (state.updatedAt || 0)) {
+          setCloudPill('Cloud Synced', 'ok');
+          if (status) status.textContent = `Up to date (${new Date().toLocaleTimeString()}).`;
+          return true;
+        }
+        if (Array.isArray(remote.weeks) && remote.weeks.length === 4) {
+          const keepUrl = state.settings.sbUrl;
+          const keepKey = state.settings.sbKey;
+          const keepAuto = state.settings.autoSync;
+          state = Object.assign(createDefaultState(), remote);
+          state.settings.sbUrl = keepUrl;
+          state.settings.sbKey = keepKey;
+          state.settings.autoSync = keepAuto;
+          saveState(true);
+          renderHeaderStats();
+          if (activeView === 'course') renderCourse();
+          if (activeView === 'progress') renderProgress();
+          if (activeView === 'settings') renderSettings();
+          setCloudPill('Cloud Synced', 'ok');
+          if (status) status.textContent = `Pulled latest cloud data at ${new Date().toLocaleTimeString()}.`;
+          if (!onlyIfNewer) showToast('Pulled latest progress from Supabase!');
+          return true;
+        }
+      }
+      setCloudPill('Cloud Ready', 'ok');
+      if (status) status.textContent = 'Connected—no cloud row yet. Push once to initialize.';
+      return false;
+    } catch (err) {
+      setCloudPill('Sync Error', 'err');
+      const msg = (err && err.message) ? err.message : 'Check your SQL table & RLS policy.';
+      if (status) status.textContent = 'Pull failed: ' + msg;
+      if (!onlyIfNewer) showToast('Pull failed: ' + msg);
+      return false;
+    }
+  }
+
+  async function initSupabaseAuth() {
+    if (!initSupabaseClient()) {
+      setCloudPill('Local Only', 'local');
+      renderAuthUI();
+      return;
+    }
+    try {
+      const { data } = await sbClient.auth.getSession();
+      currentUser = (data && data.session && data.session.user) ? data.session.user : null;
+      renderAuthUI();
+      if (currentUser) {
+        setCloudPill('Syncing...', 'pending');
+        await pullFromSupabase(true);
+      } else {
+        setCloudPill('Sign In to Sync', 'local');
+      }
+      sbClient.auth.onAuthStateChange((_event, session) => {
+        currentUser = (session && session.user) ? session.user : null;
+        renderAuthUI();
+        if (!currentUser) setCloudPill('Sign In to Sync', 'local');
+      });
+    } catch (e) {
+      setCloudPill('Sign In to Sync', 'local');
+    }
+  }
+
+  document.getElementById('btn-sync-push').addEventListener('click', () => pushToSupabase(false));
+  document.getElementById('btn-sync-pull').addEventListener('click', () => pullFromSupabase(false));
+
+  document.getElementById('btn-copy-sql').addEventListener('click', () => {
+    const code = document.getElementById('supabase-sql-code').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('Supabase SQL copied!')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Supabase SQL copied!');
+    } catch (e) {
+      showToast('Select and copy the script manually.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'voice-studio-30d-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Backup exported!');
+  });
+
+  document.getElementById('input-import-json').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || !Array.isArray(parsed.weeks) || parsed.weeks.length !== 4) {
+          showToast('Invalid backup file format.');
+          return;
+        }
+        state = Object.assign(createDefaultState(), parsed);
+        saveState();
+        renderSettings();
+        renderHeaderStats();
+        showToast('Backup imported successfully!');
+      } catch (err) {
+        showToast('Could not parse JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // Init
+  const firstDay = getNextUncompletedDay();
+  selectedDay = firstDay;
+  selectedWeekId = getWeekForDay(firstDay).id;
+  loadExerciseIntoPlayer(0, false);
+  switchView('course');
+  initSupabaseAuth();
+})();
+</script>
+</body>
+</html>
