@@ -80,9 +80,9 @@
 
       <!-- Sync + Streak Pills -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="cloud-pill" type="button" title="Open Cloud Sync Settings" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-studio-muted hover:opacity-85 transition cursor-pointer">
-          Sign In to Sync
-        </button>
+        <span id="cloud-pill" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-studio-muted">
+          Local Only
+        </span>
         <span id="streak-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-studio-tealSoft text-studio-teal">
           0 / 30 Days
         </span>
@@ -100,7 +100,7 @@
         <div class="space-y-1">
           <div class="text-xs font-semibold uppercase tracking-wider text-studio-accent">4-Week Returning-Actor Course</div>
           <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-studio-ink leading-tight">Pick Your Day &amp; Press Start</h1>
-          <p class="text-sm text-studio-muted">Guided 4-6-8 Nadi Shodhana pacer, 30s prop transitions, and progressive weekly drills.</p>
+          <p class="text-sm text-studio-muted">Deep pranayama breath pacer, dedicated sub-exercise timers, 30s prop transitions, and Operative-Word emphasis drills.</p>
         </div>
         <div class="flex items-center gap-3 shrink-0">
           <button id="btn-resume-next" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-studio-accent hover:bg-studio-accentDark text-white font-semibold text-sm shadow-sm transition active:scale-[0.98]">
@@ -175,7 +175,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
         <!-- Active Timer Card -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-studio-border p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-studio-border p-5 sm:p-6 space-y-4">
           <!-- Status Pill + Exercise Title -->
           <div class="flex items-start justify-between gap-3">
             <div>
@@ -183,6 +183,18 @@
               <h2 id="player-ex-title" class="font-serif text-2xl font-semibold text-studio-ink leading-snug"></h2>
             </div>
             <span id="player-prop-badge" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-gray-100 text-xs font-semibold text-studio-muted"></span>
+          </div>
+
+          <!-- Overall Block Progress Strip (shown when block has sub-segments) -->
+          <div id="overall-block-bar" class="hidden rounded-xl bg-studio-bg border border-studio-border p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-studio-muted">Overall Block Clock</span>
+              <span id="overall-block-clock" class="font-mono font-bold text-studio-ink">08:00 / 08:00</span>
+            </div>
+            <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+              <div id="overall-block-fill" class="h-full bg-studio-teal transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div id="substep-pills" class="flex flex-wrap gap-1.5 pt-0.5"></div>
           </div>
 
           <!-- Transition Banner (hidden during active exercise) -->
@@ -196,25 +208,31 @@
           </div>
 
           <!-- Breath Pacer (shown during Nadi Shodhana) -->
-          <div id="breath-pacer-panel" class="hidden rounded-2xl bg-studio-tealSoft/70 border border-studio-teal/20 p-5 flex flex-col items-center text-center space-y-3">
+          <div id="breath-pacer-panel" class="hidden rounded-2xl bg-studio-tealSoft/70 border border-studio-teal/20 p-4 sm:p-5 flex flex-col items-center text-center space-y-3">
             <div class="flex items-center justify-between w-full text-xs font-semibold text-studio-teal">
-              <span id="breath-ratio-label">4s In · 6s Hold · 8s Out</span>
-              <span id="breath-nostril-label">Left Nostril → Right</span>
+              <span id="breath-ratio-label">8s In · 12s Hold · 12s Out</span>
+              <span id="breath-nostril-label">Left In → Right Out</span>
             </div>
+            <!-- Quick Breath Ratio Presets -->
+            <div id="player-breath-presets" class="flex flex-wrap justify-center gap-1.5 w-full"></div>
             <div class="relative w-44 h-44 flex items-center justify-center my-1">
               <div class="absolute inset-0 rounded-full border-2 border-dashed border-studio-teal/25"></div>
               <div id="breath-orb" class="breath-circle w-28 h-28 rounded-full bg-studio-teal/20 border-2 border-studio-teal flex flex-col items-center justify-center">
                 <div id="breath-phase-text" class="text-base font-bold text-studio-teal">Ready</div>
-                <div id="breath-phase-sec" class="font-mono text-2xl font-bold text-studio-ink">4</div>
+                <div id="breath-phase-sec" class="font-mono text-2xl font-bold text-studio-ink">8</div>
               </div>
             </div>
             <div id="breath-cue-tip" class="text-xs text-studio-muted max-w-sm">
-              Keep your throat open during the 6s hold—suspend air with wide lower ribs and closed nostrils, never by clamping your larynx.
+              Keep your throat open during the hold—suspend air with wide lower ribs and closed nostrils, never by clamping your larynx.
             </div>
           </div>
 
-          <!-- Standard Timer Display -->
-          <div id="standard-timer-panel" class="flex flex-col items-center py-2">
+          <!-- Standard Timer Display (runs sub-step clock if composite, or block clock if single) -->
+          <div id="standard-timer-panel" class="flex flex-col items-center py-1">
+            <div id="active-substep-heading" class="hidden text-center mb-2">
+              <span id="active-substep-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-studio-tealSoft text-studio-teal"></span>
+              <div id="active-substep-title" class="text-base font-bold text-studio-ink mt-1"></div>
+            </div>
             <div class="relative w-48 h-48 flex items-center justify-center">
               <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
                 <circle cx="60" cy="60" r="52" fill="none" stroke="#E2E8F0" stroke-width="7"></circle>
@@ -240,7 +258,7 @@
             </button>
           </div>
 
-          <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <button id="btn-add-min" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 font-semibold text-studio-ink transition">+1 Min</button>
             <button id="btn-restart-ex" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 font-semibold text-studio-ink transition">Restart Block</button>
             <button id="btn-finish-day-now" class="px-3 py-1.5 rounded-lg bg-studio-tealSoft hover:opacity-90 font-semibold text-studio-teal transition">Complete Day</button>
@@ -248,7 +266,7 @@
 
           <!-- Exercise Instructions & Flagged Words -->
           <div class="pt-4 border-t border-studio-border space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-studio-muted">Exercise Cues &amp; Drill Text</div>
+            <div id="player-cues-label" class="text-xs font-bold uppercase tracking-wider text-studio-muted">Active Drill Cue</div>
             <div id="player-ex-cues" class="hi-text text-sm leading-relaxed text-studio-ink whitespace-pre-line"></div>
             <div id="player-flagged-words" class="hidden rounded-xl bg-studio-warmSoft border border-studio-accent/20 p-3">
               <div class="text-xs font-bold text-studio-accent mb-1">Your Flagged Words to Drill Today:</div>
@@ -348,8 +366,14 @@
       <!-- Global Timer & Breath Settings -->
       <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
         <div>
-          <h2 class="font-serif text-xl font-semibold text-studio-ink">Timer &amp; Breath Pacer Settings</h2>
-          <p class="text-sm text-studio-muted">Changes save automatically and apply immediately to your next practice session.</p>
+          <h2 class="font-serif text-xl font-semibold text-studio-ink">Timer &amp; Deep Pranayama Ratio Settings</h2>
+          <p class="text-sm text-studio-muted">Pick a classic lung-capacity preset or dial in any custom Inhale / Hold / Exhale seconds.</p>
+        </div>
+
+        <!-- One-Tap Ratio Presets -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-studio-muted">Nadi Shodhana Ratio Presets (Inhale : Hold : Exhale)</div>
+          <div id="settings-breath-presets" class="flex flex-wrap gap-2"></div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -358,23 +382,23 @@
             <input id="set-transition" type="number" min="0" max="120" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
           </div>
           <div>
-            <label for="set-inhale" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Inhale (sec)</label>
-            <input id="set-inhale" type="number" min="2" max="12" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
+            <label for="set-inhale" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Inhale (2–20s)</label>
+            <input id="set-inhale" type="number" min="2" max="20" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
           </div>
           <div>
-            <label for="set-hold" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Hold (sec)</label>
-            <input id="set-hold" type="number" min="0" max="16" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
+            <label for="set-hold" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Hold (0–40s)</label>
+            <input id="set-hold" type="number" min="0" max="40" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
           </div>
           <div>
-            <label for="set-exhale" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Exhale (sec)</label>
-            <input id="set-exhale" type="number" min="2" max="16" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
+            <label for="set-exhale" class="block text-xs font-semibold text-studio-muted mb-1">Nadi Exhale (2–30s)</label>
+            <input id="set-exhale" type="number" min="2" max="30" class="w-full px-3 py-2 rounded-xl border border-studio-border text-sm font-semibold">
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-4 pt-1">
           <label class="inline-flex items-center gap-2 text-sm font-medium text-studio-ink cursor-pointer">
             <input id="set-chimes" type="checkbox" class="w-4 h-4 accent-[#145957]">
-            Play soft chimes on transitions &amp; breath phases
+            Play soft chimes on transitions, sub-steps &amp; breath phases
           </label>
           <label class="inline-flex items-center gap-2 text-sm font-medium text-studio-ink cursor-pointer">
             <input id="set-wakelock" type="checkbox" class="w-4 h-4 accent-[#145957]">
@@ -383,12 +407,12 @@
         </div>
       </div>
 
-      <!-- Editable 4-Week Routine -->
+      <!-- Editable 4-Week Routine (with Sub-Segment Editor) -->
       <div class="bg-white rounded-2xl border border-studio-border p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-serif text-xl font-semibold text-studio-ink">Edit Weekly Routine</h2>
-            <p class="text-sm text-studio-muted">Adjust exercise minutes, edit cues, reorder blocks, or add new drills for any week.</p>
+            <h2 class="font-serif text-xl font-semibold text-studio-ink">Edit Weekly Routine &amp; Sub-Segments</h2>
+            <p class="text-sm text-studio-muted">Adjust durations, edit sub-exercise timers and cues, reorder blocks, or add new drills for any week.</p>
           </div>
           <div class="flex items-center gap-2">
             <span id="editor-total-min" class="px-3 py-1 rounded-full text-xs font-bold bg-studio-warmSoft text-studio-accent">62 min</span>
@@ -557,6 +581,15 @@ create policy "owner_delete" on public.voice_studio_state
   'use strict';
 
   const STORAGE_KEY = 'voice_studio_30d_v1';
+  const CURRENT_SCHEMA_VERSION = 2;
+
+  const BREATH_PRESETS = [
+    { label: '6-12-12 (1:2:2)', inhale: 6, hold: 12, exhale: 12 },
+    { label: '8-10-10 (Deep)', inhale: 8, hold: 10, exhale: 10 },
+    { label: '8-12-12 (Default)', inhale: 8, hold: 12, exhale: 12 },
+    { label: '8-16-16 (1:2:2 Pro)', inhale: 8, hold: 16, exhale: 16 },
+    { label: '4-16-8 (1:4:2 Classic)', inhale: 4, hold: 16, exhale: 8 }
+  ];
 
   const DEFAULT_WEEKS = [
     {
@@ -565,16 +598,17 @@ create policy "owner_delete" on public.voice_studio_state
       daysLabel: 'Days 1–7',
       days: [1, 2, 3, 4, 5, 6, 7],
       title: 'De-Rust & Aerodynamic Efficiency',
-      goal: 'Lock 10-min 4-6-8 Nadi Shodhana depth into standing SOVT straw phonation, wake jaw-independent articulation with a cork, and capture Day 1 baseline.',
+      goal: 'Lock 10-min deep Nadi Shodhana into standing SOVT straw phonation, wake jaw-independent articulation with a cork, and build intentional English/Hindi emphasis.',
       exercises: [
         {
           id: 'w1-e1',
-          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          title: 'Nadi Shodhana (Deep Breath Pacer)',
           minutes: 10,
           prop: 'Seated · Open Throat',
           isBreathPacer: true,
           hasRecorder: false,
-          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale.\nKeep throat open during the 6s hold—suspend air with wide lower ribs and closed nostrils, never by clamping your vocal folds.'
+          cues: 'Seated alternate nostril breathing with deep lung-capacity ratio (default 8s in · 12s hold · 12s out).\nKeep throat open during the hold—suspend air with wide lower ribs and closed nostrils, never by clamping your vocal folds.',
+          subSteps: []
         },
         {
           id: 'w1-e2',
@@ -583,7 +617,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Standing',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: 'Stand upright slowly while keeping exact nasal calm.\nDeliver 4 low, resonant "mmm" hums feeling cheekbones and lips vibrate.'
+          cues: 'Stand upright slowly while keeping exact nasal calm.\nDeliver 4 low, resonant "mmm" hums feeling cheekbones and lips vibrate.',
+          subSteps: []
         },
         {
           id: 'w1-e3',
@@ -592,7 +627,12 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Narrow Straw + Water',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–03m: Seal lips tight on narrow straw (air or 2cm water). Pinch-nose check: no air leak. 10 easy "oo" notes + 4 slow sirens.\n03–08m: Speak 4 lines of today’s monologue through the straw (belly-driven pitch hills), then pull straw away mid-line and keep speaking with forward ring.'
+          cues: 'Aero-efficient vocal fold reset with automatic sub-step timing.',
+          subSteps: [
+            { title: 'Easy Notes & Pinch-Nose Check', minutes: 2, cue: 'Seal lips tight on narrow straw (air or 2cm water). Pinch-nose check: sound must not change. Hold 10 easy "oo" notes.' },
+            { title: 'Slow Pitch Sirens', minutes: 3, cue: 'Glide smoothly from low to high comfortable pitch through the straw like a siren—zero neck strain, steady airflow.' },
+            { title: 'Straw-to-Script Transfer', minutes: 3, cue: 'Speak 4 monologue lines through the straw (belly-driven pitch hills), then pull straw away mid-line and repeat out loud keeping forward mask ring.' }
+          ]
         },
         {
           id: 'w1-e4',
@@ -601,16 +641,25 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Cork + Mirror',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–04m Cork Contrast: Hold clean cork/knuckle lightly between front teeth. Speak 1 dense Hindi paragraph (60s) → remove cork, speak normally (60s). Repeat on English.\n04–09m P0 Hindi: Mirror-check खाना/ख़ाना · राज/राज़ · फन/फ़न · क़रीब · ग़लत · सार/शार + palm-puff check on बात/भात · काम/खाम.\n09–12m P1 English: Mirror V/W (vine/wine, very/wary) + visible tongue-tip TH (think/three, this/that).'
+          cues: 'Jaw-free articulation contrast followed by P0 Hindi and P1 English mirror locks.',
+          subSteps: [
+            { title: 'Cork / Bone-Prop Contrast', minutes: 4, cue: 'Hold clean cork/knuckle lightly between front teeth. Speak 1 dense Hindi paragraph (60s) → remove cork, speak normally (60s). Repeat on English.' },
+            { title: 'P0 Hindi Nukta & Aspiration', minutes: 5, cue: 'Mirror-check: खाना/ख़ाना · राज/राज़ · फन/फ़न · क़रीब · ग़लत · सार/शार + palm-puff check on बात/भात · काम/खाम.' },
+            { title: 'P1 English V/W & Visible TH', minutes: 3, cue: 'Mirror-check V/W (vine/wine, very/wary, vest/west) + visible tongue-tip TH (think/three air-only; this/that throat buzz).' }
+          ]
         },
         {
           id: 'w1-e5',
-          title: 'Simultaneous Audio Shadowing',
+          title: 'Operative-Word & Stress-Shift Drill',
           minutes: 8,
-          prop: 'Audio Clip',
+          prop: 'Zero Audio · Script',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–05m P1 English: Play crisp actor interview or BBC/NPR clip. Speak 0.5–1s behind speaker without pausing—copy stress, weak "uh" vowels, and linking.\n05–08m P0 Hindi: Shadow sharp Hindi theatre/newsroom audio focusing on clean nukta and phrase ends.'
+          cues: 'Build active actor emphasis and English syllable stress without needing an audio narrator.',
+          subSteps: [
+            { title: 'P1 English Stress-Shift', minutes: 5, cue: 'Take 1 short English paragraph. Circle the main stressed syllable in 3+ syllable words (im-POR-tant, de-VEL-op, com-MU-ni-cate). Read each line 3×, shifting emphasis to a different operative word while shrinking weak words (to, for, of, the) to a quick "uh".' },
+            { title: 'P0 Hindi Emphasis Shift', minutes: 3, cue: 'Take 4 Hindi lines (e.g., "मैं मजबूर था"). Deliver each line 3 ways by shifting weight and pause to a different word—keep final consonants crisp.' }
+          ]
         },
         {
           id: 'w1-e6',
@@ -619,7 +668,12 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Hindi + English Text',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–08m P0 Hindi Lab (Cicely Berry): 1 page Hindi playtext/Premchand. Pass 1: Vowels Only; Pass 2: Consonants Only; Pass 3: full loud read at 80% speed finishing every final consonant.\n08–14m P1 English Read: 1 monologue/editorial at 1m camera (zero throat push), then 5m wall (wider ribs, same pitch).\n14–17m Micro-Load: 20s brisk squats/marching → immediate calm rib-drop → deliver 4 Hindi lines cleanly.'
+          cues: 'Cicely Berry text strips, dual-distance English read, and elevated-pulse clarity.',
+          subSteps: [
+            { title: 'P0 Hindi Text Lab (Berry Strips)', minutes: 8, cue: '1 page Hindi playtext/Premchand. Pass 1: Vowels Only (opens resonance); Pass 2: Consonants Only; Pass 3: full loud read at 80% speed finishing every final consonant.' },
+            { title: 'P1 English Camera vs. Wall Read', minutes: 6, cue: 'Read 1 English monologue/editorial at 1m camera distance (zero throat push), then 5m far wall (wider rib support, same natural pitch).' },
+            { title: 'Micro-Load Adrenaline Check', minutes: 3, cue: '20s brisk squats/marching to raise heart rate → immediate calm low-rib drop → deliver 4 Hindi lines cleanly with zero rushing.' }
+          ]
         },
         {
           id: 'w1-e7',
@@ -628,7 +682,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Mic Recorder',
           isBreathPacer: false,
           hasRecorder: true,
-          cues: 'Record 60s Hindi + 45s English at 1m camera distance.\nDay 1: Download and save untouched as your Baseline file.\nPlay back immediately: count fumbles, Hindi nukta slips, and English slips; add top 2 blurred words in the Progress tab.'
+          cues: 'Record 60s Hindi + 45s English at 1m camera distance.\nDay 1: Download and save untouched as your Baseline file.\nPlay back immediately: count fumbles, Hindi nukta slips, and English slips; add top 2 blurred words in the Progress tab.',
+          subSteps: []
         }
       ]
     },
@@ -638,16 +693,17 @@ create policy "owner_delete" on public.voice_studio_state
       daysLabel: 'Days 8–14',
       days: [8, 9, 10, 11, 12, 13, 14],
       title: 'Speaker’s Formant & Effortless Carry',
-      goal: 'Build 3000 Hz carrying power via water-bubble SOVT, lock alveolar T/D & voiced Z in English, and eliminate swallowed phrase endings across distance shifts.',
+      goal: 'Build 3000 Hz carrying power via water-bubble SOVT, lock alveolar T/D & voiced Z in English, and sharpen operative-word contrast across distance shifts.',
       exercises: [
         {
           id: 'w2-e1',
-          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          title: 'Nadi Shodhana (Deep Breath Pacer)',
           minutes: 10,
           prop: 'Seated · Open Throat',
           isBreathPacer: true,
           hasRecorder: false,
-          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale.\nSuspend air with wide lower ribs; zero larynx tension.'
+          cues: 'Seated alternate nostril breathing with deep lung-capacity ratio.\nSuspend air with wide lower ribs; zero larynx tension.',
+          subSteps: []
         },
         {
           id: 'w2-e2',
@@ -656,7 +712,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Standing',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '4 resonant "mmm" hums opening cleanly into mmm-maaah / mooo / meee while keeping forward facial buzz.'
+          cues: '4 resonant "mmm" hums opening cleanly into mmm-maaah / mooo / meee while keeping forward facial buzz.',
+          subSteps: []
         },
         {
           id: 'w2-e3',
@@ -665,7 +722,11 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Straw in 3cm Water',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–04m Lax-Vox Water Straw (3cm depth): Blow steady bubbles while sliding pitch and belly-driven accents. Pull straw out → speak 3 everyday lines at that resonated baseline.\n04–08m Count to Wall (5m): Count 1–10 directly to far wall using low ribs + forward buzz, zero throat squeeze.'
+          cues: 'Water-resistance SOVT followed by effortless 5m wall carry.',
+          subSteps: [
+            { title: 'Lax-Vox Water Bubbles & Hills', minutes: 4, cue: 'Straw 3cm deep in water: blow steady bubbles while sliding pitch and belly-driven accents. Pull straw out → speak 3 everyday lines at that resonated baseline.' },
+            { title: 'Count Out to the Wall (5m)', minutes: 4, cue: 'Stand 5m from far wall. Count 1–10 directly to the wall using low-rib support + forward buzz, zero throat squeeze.' }
+          ]
         },
         {
           id: 'w2-e4',
@@ -674,16 +735,25 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Cork + Mirror',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–04m Cork Twisters: Cork in 45s on दस दर्ज़न दरी दर्ज़ी ने दर्ज की & ठाकुर थाली ठोंकें → remove cork, speak briskly.\n04–08m P0 Hindi: Fast contrast sets तार/टार · दाल/ढाल · दिन/दीन · क़ासिम ने क़रीब से ख़बर सुनकर ग़ज़ल और फ़ोन पर फ़ैसला किया.\n08–12m P1 English: Forward ridge T/D (top, time, door, water, better) + throat-buzz Z (sip/zip, price/prize, dogs, words).'
+          cues: 'Cork twister contrast + Hindi retroflex/dental + English ridge T/D and final Z.',
+          subSteps: [
+            { title: 'Cork Twister Contrast', minutes: 4, cue: 'Cork in 45s on दस दर्ज़न दरी दर्ज़ी ने दर्ज की & ठाकुर थाली ठोंकें → remove cork, speak briskly with crisp tongue tip.' },
+            { title: 'P0 Hindi Retroflex & Nukta Sets', minutes: 4, cue: 'Fast contrast sets: तार/टार · दाल/ढाल · दिन/दीन · क़ासिम ने क़रीब से ख़बर सुनकर ग़ज़ल और फ़ोन पर फ़ैसला किया.' },
+            { title: 'P1 English Alveolar T/D & Final Z', minutes: 4, cue: 'Forward ridge T/D (top, time, door, water, better) + throat-buzz Z (sip/zip, price/prize, dogs, words, bags).' }
+          ]
         },
         {
           id: 'w2-e5',
-          title: 'Blind Shadowing (No Transcript)',
+          title: 'Operative-Word & Rhythm Contrast',
           minutes: 8,
-          prop: 'Audio Clip',
+          prop: 'Zero Audio · Script',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–05m P1 English: Shadow crisp dialogue/podcast without transcript—lock rhythm, reductions, and intonation.\n05–08m P0 Hindi: Shadow a strong Hindi actor’s monologue matching pauses, breath drops, and weight.'
+          cues: 'Train natural English stress-timing and Hindi dramatic weight without audio lag.',
+          subSteps: [
+            { title: 'P1 English Table-Tap Stress', minutes: 5, cue: 'Read 1 English monologue tapping the table ONLY on operative/stressed syllables (COM-pu-ter, im-POR-tant, PRE-sent/pre-SENT). Keep unstressed words quick and light so rhythm pops.' },
+            { title: 'P0 Hindi Pause & Weight Drill', minutes: 3, cue: 'Mark 1 beat-pause before each key Hindi operative word; deliver 5 dramatic lines letting silence carry weight instead of shouting.' }
+          ]
         },
         {
           id: 'w2-e6',
@@ -692,7 +762,12 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Hindi + English Text',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–08m P0 Hindi Phrase-Ends: Underline last word of every sentence on 1 Hindi page. Read at natural tempo; zero fading on final syllables.\n08–13m Distance Game: One Hindi & one English line at 1m, 3m, and 6m—expand via resonance, never pitch climb.\n13–17m Adrenaline-Load: 30s brisk jumping jacks/squats → calm rib-drop → deliver 6 Hindi + 4 English lines cleanly.'
+          cues: 'Finish every final syllable cleanly across distance and elevated pulse.',
+          subSteps: [
+            { title: 'P0 Hindi Phrase-Ends', minutes: 8, cue: 'Underline the last word of every sentence on 1 Hindi page. Read at natural tempo; zero fading on final syllables.' },
+            { title: '1m → 3m → 6m Distance Game', minutes: 5, cue: 'Deliver 1 Hindi & 1 English line to 1m, 3m, and 6m markers—expand via resonance and pace, never pitch climb.' },
+            { title: 'Adrenaline-Load Delivery', minutes: 4, cue: '30s brisk jumping jacks/squats → immediate calm rib-drop → deliver 6 Hindi + 4 English lines cleanly.' }
+          ]
         },
         {
           id: 'w2-e7',
@@ -701,7 +776,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Mic Recorder',
           isBreathPacer: false,
           hasRecorder: true,
-          cues: 'Record 60s Hindi + 45s English at 1m camera distance.\nAudit: (1) Are final consonants clear? (2) Does 6m take sound fuller rather than angrier? Update Progress Scorecard on Day 14.'
+          cues: 'Record 60s Hindi + 45s English at 1m camera distance.\nAudit: (1) Are final consonants clear? (2) Does 6m take sound fuller rather than angrier? Update Progress Scorecard on Day 14.',
+          subSteps: []
         }
       ]
     },
@@ -711,16 +787,17 @@ create policy "owner_delete" on public.voice_studio_state
       daysLabel: 'Days 15–21',
       days: [15, 16, 17, 18, 19, 20, 21],
       title: 'Tempo Control, Range & Zero Fumbles',
-      goal: 'Stress-test articulation at performance speed, master English word-stress contrast, and run your Day 15 Mid-Point Benchmark directly against Day 1 audio.',
+      goal: 'Stress-test articulation at performance speed, master operative-word contrast under tempo, and run your Day 15 Mid-Point Benchmark against Day 1.',
       exercises: [
         {
           id: 'w3-e1',
-          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          title: 'Nadi Shodhana (Deep Breath Pacer)',
           minutes: 10,
           prop: 'Seated · Open Throat',
           isBreathPacer: true,
           hasRecorder: false,
-          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale.\nSilent low-rib inhalation, open-throat retention.'
+          cues: 'Seated alternate nostril breathing with silent low-rib inhalation and open-throat retention.',
+          subSteps: []
         },
         {
           id: 'w3-e2',
@@ -729,7 +806,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Standing',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: 'Gentle closed-lip hum gliding smoothly across your full comfortable low-to-high pitch range.'
+          cues: 'Gentle closed-lip hum gliding smoothly across your full comfortable low-to-high pitch range.',
+          subSteps: []
         },
         {
           id: 'w3-e3',
@@ -738,7 +816,11 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Narrow Straw',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–05m Straw Pitch Hills: Big expressive pitch swings through narrow straw → pull straw away mid-line into loud, free speech.\n05–08m Rib Recoil + Hiss: 3 sets of quick silent belly-recoil breaths ("in-drop" between fast lines) + 1 steady 20s+ Long Hiss.'
+          cues: 'Expressive pitch swings through straw plus fast silent breath recoil.',
+          subSteps: [
+            { title: 'Straw Pitch Hills → Live Speech', minutes: 5, cue: 'Big expressive pitch swings through narrow straw → pull straw away mid-line into loud, free speech.' },
+            { title: 'Rib Recoil + 20s Long Hiss', minutes: 3, cue: '3 sets of quick silent belly-recoil breaths ("in-drop" between fast lines) + 1 steady 20s+ Long Hiss.' }
+          ]
         },
         {
           id: 'w3-e4',
@@ -747,16 +829,25 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Cork + Mirror',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–04m Cork Speed Contrast: Cork in 45s on चंदू के चाचा ने चंदू की चाची को चाँदी के चम्मच से चटनी चटाई → cork out, deliver at 100% speed.\n04–08m P0 Hindi Whisper-Project: Crisp consonant-only whisper of 1 Hindi paragraph (carry 4m, zero voice) → voice naturally.\n08–12m P1 English Stress: Tap strong syllable; shrink weak vowels to "uh": COMputer · imPORtant · PREsent/preSENT · toMORrow + "Very wary weavers watch vines wind west through three thick thorns."'
+          cues: 'High-speed cork contrast, consonant whisper-projection, and English cluster clarity.',
+          subSteps: [
+            { title: 'Cork Speed Contrast', minutes: 4, cue: 'Cork in 45s on चंदू के चाचा ने चंदू की चाची को चाँदी के चम्मच से चटनी चटाई → cork out, deliver at 100% speed.' },
+            { title: 'P0 Hindi Whisper-Project', minutes: 4, cue: 'Crisp consonant-only whisper of 1 Hindi paragraph (carry 4m, zero voice) → immediately voice naturally.' },
+            { title: 'P1 English Clusters & Stress', minutes: 4, cue: 'Drill "Very wary weavers watch vines wind west through three thick thorns" + 5 multi-syllable words tapping strong syllable only.' }
+          ]
         },
         {
           id: 'w3-e5',
-          title: 'High-Tempo Shadowing',
+          title: 'Operative-Word Tempo Shift',
           minutes: 8,
-          prop: 'Audio Clip',
+          prop: 'Zero Audio · Script',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–05m P1 English Fast: Shadow brisk natural dialogue/debate without falling behind or swallowing consonant clusters.\n05–08m P0 Hindi Fast: Shadow rapid Hindi dramatic dialogue keeping nukta and aspiration crisp.'
+          cues: 'Hold crisp emphasis and weak-vowel reduction while accelerating to full stage tempo.',
+          subSteps: [
+            { title: 'P1 English Fast-to-Clear Stress', minutes: 5, cue: 'Take a 6-line English speech. Pass 1: underline 1 operative word per line and read slowly; Pass 2: read at 110% brisk pace keeping ONLY operative words bright and weak words compressed.' },
+            { title: 'P0 Hindi Contrastive Emphasis', minutes: 3, cue: 'Deliver 4 fast Hindi dialogue lines shifting emotional subtext solely by changing which word carries the pitch peak.' }
+          ]
         },
         {
           id: 'w3-e6',
@@ -765,7 +856,12 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Monologue Script',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–10m Houseman’s Three Times Through (6m Hi + 4m En): Pass 1 = slow surgical consonants; Pass 2 = 100% mental imagery (Sharing the Pictures); Pass 3 = full natural tempo to a listener 6m away.\n10–17m Adrenaline Monologue: 30s high-knees/burpees → immediate calm low-rib drop → deliver 90s Hindi + 45s English with zero fumbles.'
+          cues: 'Houseman’s Three Times Through followed by high-pulse monologue delivery.',
+          subSteps: [
+            { title: 'Three Times Through (Hindi)', minutes: 6, cue: 'Pass 1 = slow surgical consonants; Pass 2 = 100% mental imagery (Sharing the Pictures); Pass 3 = full natural tempo to a listener 6m away.' },
+            { title: 'Three Times Through (English)', minutes: 4, cue: 'Run the exact same 3-pass progression on your English monologue.' },
+            { title: 'Adrenaline-Load Monologue', minutes: 7, cue: '30s high-knees/burpees → immediate calm low-rib drop → deliver 90s Hindi + 45s English with zero fumbles.' }
+          ]
         },
         {
           id: 'w3-e7',
@@ -774,7 +870,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Mic Recorder',
           isBreathPacer: false,
           hasRecorder: true,
-          cues: 'Day 15: Re-record exact Day 1 Hindi (60s) + English (45s) benchmark passages.\nPlay Day 1 and Day 15 back-to-back and log all 6 metrics in the Progress tab.'
+          cues: 'Day 15: Re-record exact Day 1 Hindi (60s) + English (45s) benchmark passages.\nPlay Day 1 and Day 15 back-to-back and log all 6 metrics in the Progress tab.',
+          subSteps: []
         }
       ]
     },
@@ -784,16 +881,17 @@ create policy "owner_delete" on public.voice_studio_state
       daysLabel: 'Days 22–30',
       days: [22, 23, 24, 25, 26, 27, 28, 29, 30],
       title: 'Stage & Self-Tape Peak Integration',
-      goal: 'Compress warm-ups into a reusable backstage weapon, then spend 45 minutes on surgical fix-lists, unseen cold reads, bilingual switching, and dual-space self-tapes.',
+      goal: 'Compress warm-ups into a reusable backstage weapon, then spend 45 minutes on surgical fix-lists, unseen cold reads, operative-word sight emphasis, and dual-space self-tapes.',
       exercises: [
         {
           id: 'w4-e1',
-          title: 'Nadi Shodhana (4-6-8 Pacer)',
+          title: 'Nadi Shodhana (Deep Breath Pacer)',
           minutes: 10,
           prop: 'Seated · Pre-Show Anchor',
           isBreathPacer: true,
           hasRecorder: false,
-          cues: 'Seated alternate nostril breathing: 4s inhale → 6s hold → 8s exhale to settle adrenaline and open sinuses.'
+          cues: 'Seated alternate nostril breathing with deep ratio to settle stage adrenaline and open sinuses.',
+          subSteps: []
         },
         {
           id: 'w4-e2',
@@ -802,7 +900,12 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Straw + Cork',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–02m: Standing reset + 2 Bhramari hums.\n02–05m: Water/air straw sirens + 2 script lines through straw → pull away into live speech.\n05–07m: 60s cork on dense lines → cork out → Count 1–10 to 6m wall.'
+          cues: 'Your compact 7-minute backstage/audition physical warm-up.',
+          subSteps: [
+            { title: 'Standing Reset & Bhramari', minutes: 2, cue: 'Stand tall, drop shoulders, 2 silent lower-rib breaths + 2 low Bhramari hums.' },
+            { title: 'SOVT Straw Reset', minutes: 3, cue: 'Water/air straw sirens + 2 script lines through straw → pull away into live resonant speech.' },
+            { title: 'Cork + 6m Wall Burst', minutes: 2, cue: '60s cork on dense lines → cork out → Count 1–10 to 6m wall. Ready for camera or stage.' }
+          ]
         },
         {
           id: 'w4-e3',
@@ -811,16 +914,24 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Flagged Words Log',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–07m P0 Hindi Fix-List: Drill ONLY the specific Hindi words/nukta/sibilants logged in your Progress tab, embedded inside dramatic sentences.\n07–12m P1 English Fix-List + Bilingual Switch: Drill logged English trouble words, then alternate 2 Hindi lines → 2 English lines seamlessly without losing chest/mask depth.'
+          cues: 'Eliminate remaining personal trouble words and switch Hindi ↔ English seamlessly.',
+          subSteps: [
+            { title: 'P0 Hindi Personal Fix-List', minutes: 7, cue: 'Drill ONLY the specific Hindi words/nukta/sibilants logged in your Progress tab, embedded inside dramatic sentences.' },
+            { title: 'P1 English Fix-List & Code-Switch', minutes: 5, cue: 'Drill logged English trouble words, then alternate 2 Hindi lines → 2 English lines seamlessly without losing chest/mask depth.' }
+          ]
         },
         {
           id: 'w4-e4',
-          title: 'Blind Shadowing Polish',
+          title: 'Cold Operative-Word Sight Drill',
           minutes: 8,
-          prop: 'Audio Clip',
+          prop: 'Zero Audio · Unseen Text',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–05m P1 English: Blind-shadow an unfamiliar dramatic scene or long-form interview.\n05–08m P0 Hindi: Shadow crisp literary/theatrical Hindi prose.'
+          cues: 'Spot operative words on the fly while sight-reading.',
+          subSteps: [
+            { title: 'P1 English Live Emphasis', minutes: 5, cue: 'Open an unseen English article/scene. Read aloud spotting the operative word 2 words ahead—lift stressed syllables, glide lightly over function words.' },
+            { title: 'P0 Hindi Live Weight', minutes: 3, cue: 'Sight-read unseen Hindi prose placing clean pauses and vocal weight on each clause’s core word.' }
+          ]
         },
         {
           id: 'w4-e5',
@@ -829,7 +940,11 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Fresh Newspaper / Play',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '00–07m Unseen Hindi Page: Fresh editorial or Mohan Rakesh / Dharamvir Bharati scene. Eyes 3 words ahead, calm low breaths at punctuation, zero panic on tough words.\n07–12m Unseen English Page: Fresh article/monologue aloud; keep V/W, TH, stress, and phrase ends automatic while acting the meaning.'
+          cues: 'Zero-fumble sight reading on fresh Hindi and English pages.',
+          subSteps: [
+            { title: 'Unseen Hindi Page', minutes: 7, cue: 'Fresh editorial or Mohan Rakesh / Dharamvir Bharati scene. Eyes 3 words ahead, calm low breaths at punctuation, zero panic on tough words.' },
+            { title: 'Unseen English Page', minutes: 5, cue: 'Fresh article/monologue aloud; keep V/W, TH, stress, and phrase ends automatic while acting the meaning.' }
+          ]
         },
         {
           id: 'w4-e6',
@@ -838,7 +953,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: '1m Camera + 6m Wall',
           isBreathPacer: false,
           hasRecorder: false,
-          cues: '20s brisk movement to trigger light stage pulse → perform 90s monologue to phone at 1m camera distance (effortless intimate baseline), then immediately to a 6m far wall (full theatre carry).\nHouseman’s rule: once acting, forget voice technique completely.'
+          cues: '20s brisk movement to trigger light stage pulse → perform 90s monologue to phone at 1m camera distance (effortless intimate baseline), then immediately to a 6m far wall (full theatre carry).\nHouseman’s rule: once acting, forget voice technique completely.',
+          subSteps: []
         },
         {
           id: 'w4-e7',
@@ -847,7 +963,8 @@ create policy "owner_delete" on public.voice_studio_state
           prop: 'Mic Recorder',
           isBreathPacer: false,
           hasRecorder: true,
-          cues: 'Review today’s self-tape ruthlessly.\nOn Day 30: Re-record your Day 1 Hindi (60s) + English (45s) passages and log final scores in the Progress tab.'
+          cues: 'Review today’s self-tape ruthlessly.\nOn Day 30: Re-record your Day 1 Hindi (60s) + English (45s) passages and log final scores in the Progress tab.',
+          subSteps: []
         }
       ]
     }
@@ -874,12 +991,13 @@ create policy "owner_delete" on public.voice_studio_state
       scores[m.key] = { d1: '', w1: '', w2: '', w3: '', d30: '' };
     });
     return {
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       updatedAt: 0,
       settings: {
         transitionSec: 30,
-        inhaleSec: 4,
-        holdSec: 6,
-        exhaleSec: 8,
+        inhaleSec: 8,
+        holdSec: 12,
+        exhaleSec: 12,
         chimes: true,
         wakeLock: true,
         sbUrl: 'https://ktbypavmcgxmegqpgxmp.supabase.co',
@@ -903,18 +1021,30 @@ create policy "owner_delete" on public.voice_studio_state
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const base = createDefaultState();
-      const mergedSettings = Object.assign({}, base.settings, parsed.settings || {});
-      if (!mergedSettings.sbUrl) mergedSettings.sbUrl = base.settings.sbUrl;
-      if (!mergedSettings.sbKey) mergedSettings.sbKey = base.settings.sbKey;
-      if (!mergedSettings.sbProfile) mergedSettings.sbProfile = base.settings.sbProfile;
-      return {
+      const loaded = {
+        schemaVersion: Number(parsed.schemaVersion) || 1,
         updatedAt: Number(parsed.updatedAt) || 0,
-        settings: mergedSettings,
+        settings: (function(){ const ms = Object.assign({}, base.settings, parsed.settings || {}); if (!ms.sbUrl) ms.sbUrl = base.settings.sbUrl; if (!ms.sbKey) ms.sbKey = base.settings.sbKey; if (!ms.sbProfile) ms.sbProfile = base.settings.sbProfile; return ms; })(),
         weeks: Array.isArray(parsed.weeks) && parsed.weeks.length === 4 ? parsed.weeks : base.weeks,
         completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
         scores: Object.assign({}, base.scores, parsed.scores || {}),
         flaggedWords: Array.isArray(parsed.flaggedWords) ? parsed.flaggedWords : base.flaggedWords
       };
+
+      // Non-destructive v1 -> v2 upgrade: preserves ALL completedDays, scores, flaggedWords & Supabase keys!
+      if (loaded.schemaVersion < CURRENT_SCHEMA_VERSION) {
+        loaded.weeks = deepClone(DEFAULT_WEEKS);
+        if (loaded.settings.inhaleSec === 4 && loaded.settings.holdSec === 6 && loaded.settings.exhaleSec === 8) {
+          loaded.settings.inhaleSec = 8;
+          loaded.settings.holdSec = 12;
+          loaded.settings.exhaleSec = 12;
+        }
+        loaded.schemaVersion = CURRENT_SCHEMA_VERSION;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
+        } catch (e) {}
+      }
+      return loaded;
     } catch (e) {
       return createDefaultState();
     }
@@ -925,9 +1055,7 @@ create policy "owner_delete" on public.voice_studio_state
     state.updatedAt = Date.now();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      // Ignore storage quota / sandbox restrictions
-    }
+    } catch (e) {}
     if (!skipCloudPush && state.settings.autoSync && isSupabaseReady()) {
       setCloudPill('Syncing...', 'pending');
       if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
@@ -943,14 +1071,16 @@ create policy "owner_delete" on public.voice_studio_state
   let selectedDay = 1;
   let editorWeekId = 1;
 
-  // Player Runtime State
+  // Player Runtime State (supports overall block clock + dedicated sub-segment clock)
   const player = {
     day: 1,
     weekId: 1,
     exIndex: 0,
+    subIndex: 0,
     inTransition: false,
     remainingSec: 600,
     totalSec: 600,
+    blockTotalSec: 600,
     running: false,
     intervalId: null,
     breathElapsed: 0,
@@ -1007,6 +1137,15 @@ create policy "owner_delete" on public.voice_studio_state
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
         osc.start(now);
         osc.stop(now + 0.58);
+      } else if (type === 'substep') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(783.99, now + 0.12);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.start(now);
+        osc.stop(now + 0.4);
       } else if (type === 'transition' || type === 'complete') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(type === 'complete' ? 587.33 : 440, now);
@@ -1017,12 +1156,9 @@ create policy "owner_delete" on public.voice_studio_state
         osc.start(now);
         osc.stop(now + 0.72);
       }
-    } catch (e) {
-      // AudioContext unavailable
-    }
+    } catch (e) {}
   }
 
-  // Wake Lock Helpers
   async function requestWakeLock() {
     if (!state.settings.wakeLock) return;
     try {
@@ -1041,7 +1177,6 @@ create policy "owner_delete" on public.voice_studio_state
     } catch (e) {}
   }
 
-  // Toast & Modal Helpers
   let toastTimeout = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -1079,8 +1214,15 @@ create policy "owner_delete" on public.voice_studio_state
     return state.weeks.find(w => w.days.includes(day)) || state.weeks[0];
   }
 
+  function getExerciseMinutes(ex) {
+    if (Array.isArray(ex.subSteps) && ex.subSteps.length > 0) {
+      return ex.subSteps.reduce((s, st) => s + (Number(st.minutes) || 0), 0);
+    }
+    return Number(ex.minutes) || 0;
+  }
+
   function getWeekTotalMinutes(week) {
-    return week.exercises.reduce((sum, ex) => sum + (Number(ex.minutes) || 0), 0);
+    return week.exercises.reduce((sum, ex) => sum + getExerciseMinutes(ex), 0);
   }
 
   function formatMMSS(sec) {
@@ -1103,6 +1245,19 @@ create policy "owner_delete" on public.voice_studio_state
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function applyBreathPreset(inhale, hold, exhale) {
+    state.settings.inhaleSec = inhale;
+    state.settings.holdSec = hold;
+    state.settings.exhaleSec = exhale;
+    player.breathElapsed = 0;
+    player.lastBreathPhase = '';
+    saveState();
+    if (activeView === 'practice') renderPlayer();
+    if (activeView === 'settings') renderSettings();
+    if (activeView === 'course') renderCourse();
+    showToast(`Nadi Shodhana set to ${inhale}-${hold}-${exhale}`);
   }
 
   // ==================== NAVIGATION ====================
@@ -1138,8 +1293,8 @@ create policy "owner_delete" on public.voice_studio_state
   function renderHeaderStats() {
     const done = state.completedDays.length;
     document.getElementById('streak-pill').textContent = `${done} / 30 Days`;
-    const w1Min = getWeekTotalMinutes(getWeekById(selectedWeekId));
-    document.getElementById('header-subtitle').textContent = `${w1Min} min/day · Hindi P0 & English P1`;
+    const wMin = getWeekTotalMinutes(getWeekById(selectedWeekId));
+    document.getElementById('header-subtitle').textContent = `${wMin} min/day · Hindi P0 & English P1`;
   }
 
   function renderCourse() {
@@ -1148,7 +1303,6 @@ create policy "owner_delete" on public.voice_studio_state
     const resumeBtn = document.getElementById('btn-resume-next');
     resumeBtn.textContent = state.completedDays.length === 30 ? 'Replay Day 30' : `Start Day ${nextDay}`;
 
-    // Week tabs
     const tabsEl = document.getElementById('week-tabs');
     tabsEl.innerHTML = state.weeks.map(w => {
       const isSel = w.id === selectedWeekId;
@@ -1185,7 +1339,6 @@ create policy "owner_delete" on public.voice_studio_state
     document.getElementById('week-goal').textContent = week.goal;
     document.getElementById('week-total-badge').textContent = `${totalMin} min · ${week.exercises.length} blocks`;
 
-    // Day Grid
     const dayGrid = document.getElementById('day-grid');
     dayGrid.innerHTML = week.days.map(d => {
       const isDone = state.completedDays.includes(d);
@@ -1214,36 +1367,43 @@ create policy "owner_delete" on public.voice_studio_state
       });
     });
 
-    // Selected Day Preview
     const isSelectedDone = state.completedDays.includes(selectedDay);
     document.getElementById('selected-day-title').textContent = `Day ${selectedDay} Schedule (${totalMin} min)`;
     document.getElementById('selected-day-meta').textContent =
-      `Includes ${state.settings.transitionSec}s transition between blocks · ${state.settings.inhaleSec}-${state.settings.holdSec}-${state.settings.exhaleSec} Nadi Shodhana`;
+      `${state.settings.transitionSec}s transitions · ${state.settings.inhaleSec}-${state.settings.holdSec}-${state.settings.exhaleSec} Nadi Shodhana`;
 
     const toggleDoneBtn = document.getElementById('btn-toggle-day-done');
     toggleDoneBtn.textContent = isSelectedDone ? '✓ Completed (Undo)' : 'Mark Complete';
 
     const previewEl = document.getElementById('day-exercise-preview');
-    previewEl.innerHTML = week.exercises.map((ex, idx) => `
-      <div class="p-3 bg-white flex items-start justify-between gap-3">
-        <div class="flex items-start gap-2.5 min-w-0">
-          <span class="w-6 h-6 rounded-full bg-studio-bg border border-studio-border text-xs font-bold text-studio-muted flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-          <div class="min-w-0">
-            <div class="text-sm font-semibold text-studio-ink">${escapeHtml(ex.title)}</div>
-            <div class="hi-text text-xs text-studio-muted line-clamp-2 mt-0.5">${escapeHtml(ex.cues.split('\n')[0])}</div>
+    previewEl.innerHTML = week.exercises.map((ex, idx) => {
+      const mins = getExerciseMinutes(ex);
+      const hasSubs = Array.isArray(ex.subSteps) && ex.subSteps.length > 0;
+      const subBadges = hasSubs
+        ? `<div class="flex flex-wrap gap-1 mt-1.5">${ex.subSteps.map(st =>
+            `<span class="px-2 py-0.5 rounded-md bg-studio-bg border border-studio-border text-[11px] font-medium text-studio-muted">${escapeHtml(st.title)} · ${st.minutes}m</span>`
+          ).join('')}</div>`
+        : `<div class="hi-text text-xs text-studio-muted line-clamp-2 mt-0.5">${escapeHtml(ex.cues.split('\n')[0])}</div>`;
+      return `
+        <div class="p-3 bg-white flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-full bg-studio-bg border border-studio-border text-xs font-bold text-studio-muted flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-studio-ink">${escapeHtml(ex.title)}</div>
+              ${subBadges}
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono text-xs font-bold text-studio-accent">${mins}m</div>
+            ${ex.prop ? `<div class="text-[10px] text-studio-muted mt-0.5">${escapeHtml(ex.prop)}</div>` : ''}
           </div>
         </div>
-        <div class="text-right shrink-0">
-          <div class="font-mono text-xs font-bold text-studio-accent">${ex.minutes}m</div>
-          ${ex.prop ? `<div class="text-[10px] text-studio-muted mt-0.5">${escapeHtml(ex.prop)}</div>` : ''}
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   document.getElementById('btn-resume-next').addEventListener('click', () => {
-    const nextDay = getNextUncompletedDay();
-    startDayPractice(nextDay);
+    startDayPractice(getNextUncompletedDay());
   });
 
   document.getElementById('btn-start-selected-day').addEventListener('click', () => {
@@ -1272,7 +1432,7 @@ create policy "owner_delete" on public.voice_studio_state
     renderHeaderStats();
   }
 
-  // ==================== PRACTICE PLAYER ====================
+  // ==================== PRACTICE PLAYER (WITH SUB-SEGMENT TIMERS) ====================
   function startDayPractice(day) {
     stopTimer();
     const wk = getWeekForDay(day);
@@ -1281,12 +1441,38 @@ create policy "owner_delete" on public.voice_studio_state
     player.day = day;
     player.weekId = wk.id;
     player.exIndex = 0;
+    player.subIndex = 0;
     player.inTransition = false;
-    loadExerciseIntoPlayer(0, false);
+    loadExerciseIntoPlayer(0, 0, false);
     switchView('practice');
   }
 
-  function loadExerciseIntoPlayer(index, autoStart) {
+  function getCurrentExercise() {
+    const wk = getWeekById(player.weekId);
+    return wk.exercises[player.exIndex] || null;
+  }
+
+  function getActiveSubStep(ex) {
+    if (ex && Array.isArray(ex.subSteps) && ex.subSteps.length > 0) {
+      return ex.subSteps[player.subIndex] || ex.subSteps[0];
+    }
+    return null;
+  }
+
+  function getBlockRemainingSec() {
+    const ex = getCurrentExercise();
+    if (!ex) return 0;
+    if (!Array.isArray(ex.subSteps) || ex.subSteps.length === 0) {
+      return player.remainingSec;
+    }
+    let futureSubSec = 0;
+    for (let i = player.subIndex + 1; i < ex.subSteps.length; i++) {
+      futureSubSec += Math.max(10, Math.round((Number(ex.subSteps[i].minutes) || 1) * 60));
+    }
+    return player.remainingSec + futureSubSec;
+  }
+
+  function loadExerciseIntoPlayer(index, subIdx, autoStart) {
     stopTimer();
     const wk = getWeekById(player.weekId);
     if (!wk.exercises.length) return;
@@ -1294,9 +1480,16 @@ create policy "owner_delete" on public.voice_studio_state
     player.exIndex = clamped;
     player.inTransition = false;
     const ex = wk.exercises[clamped];
-    const sec = Math.max(10, Math.round((Number(ex.minutes) || 1) * 60));
-    player.totalSec = sec;
-    player.remainingSec = sec;
+    const hasSubs = Array.isArray(ex.subSteps) && ex.subSteps.length > 0;
+    player.subIndex = hasSubs ? Math.max(0, Math.min(subIdx || 0, ex.subSteps.length - 1)) : 0;
+
+    player.blockTotalSec = Math.max(10, Math.round(getExerciseMinutes(ex) * 60));
+    const activeSec = hasSubs
+      ? Math.max(10, Math.round((Number(ex.subSteps[player.subIndex].minutes) || 1) * 60))
+      : player.blockTotalSec;
+
+    player.totalSec = activeSec;
+    player.remainingSec = activeSec;
     player.breathElapsed = 0;
     player.lastBreathPhase = '';
     renderPlayer();
@@ -1307,10 +1500,11 @@ create policy "owner_delete" on public.voice_studio_state
     stopTimer();
     const tSec = Number(state.settings.transitionSec) || 0;
     if (tSec <= 0) {
-      loadExerciseIntoPlayer(nextIndex, true);
+      loadExerciseIntoPlayer(nextIndex, 0, true);
       return;
     }
     player.exIndex = nextIndex;
+    player.subIndex = 0;
     player.inTransition = true;
     player.totalSec = tSec;
     player.remainingSec = tSec;
@@ -1344,19 +1538,27 @@ create policy "owner_delete" on public.voice_studio_state
     renderPlayerControls();
   }
 
-  function getCurrentExercise() {
-    const wk = getWeekById(player.weekId);
-    return wk.exercises[player.exIndex] || null;
-  }
-
   function tickPlayer() {
     if (player.remainingSec <= 1) {
       player.remainingSec = 0;
       const wk = getWeekById(player.weekId);
+      const ex = getCurrentExercise();
+
       if (player.inTransition) {
         playChime('transition');
-        loadExerciseIntoPlayer(player.exIndex, true);
-      } else if (player.exIndex < wk.exercises.length - 1) {
+        loadExerciseIntoPlayer(player.exIndex, 0, true);
+        return;
+      }
+
+      // Check if there is another sub-segment inside the current block
+      if (ex && Array.isArray(ex.subSteps) && player.subIndex < ex.subSteps.length - 1) {
+        playChime('substep');
+        loadExerciseIntoPlayer(player.exIndex, player.subIndex + 1, true);
+        showToast(`Next drill: ${ex.subSteps[player.subIndex].title}`);
+        return;
+      }
+
+      if (player.exIndex < wk.exercises.length - 1) {
         startTransitionTo(player.exIndex + 1);
       } else {
         stopTimer();
@@ -1383,9 +1585,9 @@ create policy "owner_delete" on public.voice_studio_state
   }
 
   function updateBreathPacerUI(triggerChime) {
-    const inh = Math.max(1, Number(state.settings.inhaleSec) || 4);
-    const hld = Math.max(0, Number(state.settings.holdSec) || 6);
-    const exh = Math.max(1, Number(state.settings.exhaleSec) || 8);
+    const inh = Math.max(1, Number(state.settings.inhaleSec) || 8);
+    const hld = Math.max(0, Number(state.settings.holdSec) || 12);
+    const exh = Math.max(1, Number(state.settings.exhaleSec) || 12);
     const halfCycle = inh + hld + exh;
     const fullCycle = halfCycle * 2;
     const posInFull = player.breathElapsed % fullCycle;
@@ -1442,6 +1644,14 @@ create policy "owner_delete" on public.voice_studio_state
     const circumference = 326.73;
     const ratio = player.totalSec > 0 ? (player.remainingSec / player.totalSec) : 0;
     ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+
+    const ex = getCurrentExercise();
+    if (ex && Array.isArray(ex.subSteps) && ex.subSteps.length > 0) {
+      const remBlock = getBlockRemainingSec();
+      const pctDone = player.blockTotalSec > 0 ? Math.min(100, Math.max(0, ((player.blockTotalSec - remBlock) / player.blockTotalSec) * 100)) : 0;
+      document.getElementById('overall-block-clock').textContent = `${formatMMSS(remBlock)} / ${formatMMSS(player.blockTotalSec)}`;
+      document.getElementById('overall-block-fill').style.width = pctDone.toFixed(1) + '%';
+    }
   }
 
   function renderPlayerControls() {
@@ -1457,8 +1667,9 @@ create policy "owner_delete" on public.voice_studio_state
     if (!ex) return;
 
     const totalMin = getWeekTotalMinutes(wk);
-    const remBlocksMin = wk.exercises.slice(player.exIndex + 1).reduce((s, e) => s + (Number(e.minutes) || 0), 0);
-    const totalLeftMin = Math.ceil((player.remainingSec / 60) + remBlocksMin);
+    const futureBlocksMin = wk.exercises.slice(player.exIndex + 1).reduce((s, e) => s + getExerciseMinutes(e), 0);
+    const currentBlockRemMin = player.inTransition ? getExerciseMinutes(ex) : (getBlockRemainingSec() / 60);
+    const totalLeftMin = Math.ceil(currentBlockRemMin + futureBlocksMin);
 
     document.getElementById('player-day-label').textContent = `Day ${player.day} · ${wk.name}`;
     document.getElementById('player-overall-progress').textContent =
@@ -1469,7 +1680,11 @@ create policy "owner_delete" on public.voice_studio_state
     const transPanel = document.getElementById('transition-panel');
     const breathPanel = document.getElementById('breath-pacer-panel');
     const stdTimerPanel = document.getElementById('standard-timer-panel');
+    const overallBar = document.getElementById('overall-block-bar');
+    const subHeading = document.getElementById('active-substep-heading');
     const propBadge = document.getElementById('player-prop-badge');
+    const exMins = getExerciseMinutes(ex);
+    const activeSub = getActiveSubStep(ex);
 
     document.getElementById('player-ex-title').textContent = player.inTransition ? `Up Next: ${ex.title}` : ex.title;
     if (ex.prop) {
@@ -1480,32 +1695,82 @@ create policy "owner_delete" on public.voice_studio_state
     }
 
     if (player.inTransition) {
-      phaseBadge.textContent = '30s Transition';
+      phaseBadge.textContent = `${state.settings.transitionSec}s Transition`;
       phaseBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-studio-tealSoft text-studio-teal mb-1.5';
       transPanel.classList.remove('hidden');
       breathPanel.classList.add('hidden');
       stdTimerPanel.classList.add('hidden');
+      overallBar.classList.add('hidden');
+      subHeading.classList.add('hidden');
       document.getElementById('transition-next-info').textContent =
-        `Next (${ex.minutes} min): ${ex.title}${ex.prop ? ' · Prop: ' + ex.prop : ''}`;
+        `Next (${exMins} min): ${ex.title}${ex.prop ? ' · Prop: ' + ex.prop : ''}`;
+      document.getElementById('player-cues-label').textContent = 'Upcoming Block Preview';
+      document.getElementById('player-ex-cues').textContent = activeSub ? `${activeSub.title}: ${activeSub.cue}` : ex.cues;
     } else {
-      phaseBadge.textContent = `Block ${player.exIndex + 1} · ${ex.minutes} min`;
+      phaseBadge.textContent = `Block ${player.exIndex + 1} · ${exMins} min`;
       phaseBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-studio-warmSoft text-studio-accent mb-1.5';
       transPanel.classList.add('hidden');
       stdTimerPanel.classList.remove('hidden');
+
       if (ex.isBreathPacer) {
         breathPanel.classList.remove('hidden');
+        const pWrap = document.getElementById('player-breath-presets');
+        pWrap.innerHTML = BREATH_PRESETS.map((pr, idx) => {
+          const isCur = state.settings.inhaleSec === pr.inhale && state.settings.holdSec === pr.hold && state.settings.exhaleSec === pr.exhale;
+          return `<button data-p-preset="${idx}" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
+            isCur ? 'bg-studio-teal text-white border-studio-teal' : 'bg-white text-studio-teal border-studio-teal/30 hover:bg-studio-tealSoft'
+          }">${pr.inhale}-${pr.hold}-${pr.exhale}</button>`;
+        }).join('');
+        pWrap.querySelectorAll('[data-p-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pr = BREATH_PRESETS[Number(btn.dataset.pPreset)];
+            if (pr) applyBreathPreset(pr.inhale, pr.hold, pr.exhale);
+          });
+        });
         updateBreathPacerUI(false);
       } else {
         breathPanel.classList.add('hidden');
       }
+
+      if (activeSub) {
+        overallBar.classList.remove('hidden');
+        subHeading.classList.remove('hidden');
+        document.getElementById('active-substep-badge').textContent =
+          `Sub-Drill ${player.subIndex + 1} of ${ex.subSteps.length} · ${activeSub.minutes} min`;
+        document.getElementById('active-substep-title').textContent = activeSub.title;
+
+        const pillsEl = document.getElementById('substep-pills');
+        pillsEl.innerHTML = ex.subSteps.map((st, sIdx) => {
+          const isCur = sIdx === player.subIndex;
+          const isDone = sIdx < player.subIndex;
+          return `<button data-jump-sub="${sIdx}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+            isCur
+              ? 'bg-studio-accent text-white border-studio-accent'
+              : isDone
+                ? 'bg-studio-tealSoft text-studio-teal border-studio-teal/30'
+                : 'bg-white text-studio-muted border-studio-border hover:bg-gray-50'
+          }">${isDone ? '✓ ' : (sIdx + 1) + '. '}${escapeHtml(st.title)} (${st.minutes}m)</button>`;
+        }).join('');
+
+        pillsEl.querySelectorAll('[data-jump-sub]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            loadExerciseIntoPlayer(player.exIndex, Number(btn.dataset.jumpSub), player.running);
+          });
+        });
+
+        document.getElementById('player-cues-label').textContent = `Current Sub-Drill Cue (${activeSub.title})`;
+        document.getElementById('player-ex-cues').textContent = activeSub.cue;
+      } else {
+        overallBar.classList.add('hidden');
+        subHeading.classList.add('hidden');
+        document.getElementById('player-cues-label').textContent = 'Exercise Cues & Drill Text';
+        document.getElementById('player-ex-cues').textContent = ex.cues;
+      }
     }
 
-    document.getElementById('player-ex-cues').textContent = ex.cues;
-
-    // Show active flagged words on diction/fix-list blocks
     const activeWords = state.flaggedWords.filter(w => !w.done);
     const flaggedBox = document.getElementById('player-flagged-words');
-    const showWords = activeWords.length > 0 && /diction|cork|fix-list|sound|articulation|audit/i.test(ex.title);
+    const showWords = activeWords.length > 0 && /diction|cork|fix-list|sound|articulation|audit|operative/i.test(ex.title);
     if (showWords) {
       flaggedBox.classList.remove('hidden');
       document.getElementById('player-flagged-list').innerHTML = activeWords.map(w =>
@@ -1515,7 +1780,6 @@ create policy "owner_delete" on public.voice_studio_state
       flaggedBox.classList.add('hidden');
     }
 
-    // Auto-show recorder panel on audit block
     const recPanel = document.getElementById('recorder-panel');
     if (ex.hasRecorder) {
       recPanel.classList.remove('hidden');
@@ -1524,11 +1788,12 @@ create policy "owner_delete" on public.voice_studio_state
     updateTimerDisplayOnly();
     renderPlayerControls();
 
-    // Render Queue
     const queueEl = document.getElementById('player-queue');
     queueEl.innerHTML = wk.exercises.map((item, idx) => {
       const isCur = idx === player.exIndex;
       const isPast = idx < player.exIndex;
+      const mins = getExerciseMinutes(item);
+      const subNote = Array.isArray(item.subSteps) && item.subSteps.length > 0 ? ` · ${item.subSteps.length} drills` : '';
       return `
         <button data-jump-ex="${idx}" class="w-full text-left p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${
           isCur
@@ -1541,21 +1806,24 @@ create policy "owner_delete" on public.voice_studio_state
             <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
               isCur ? 'bg-studio-accent text-white' : isPast ? 'bg-studio-teal text-white' : 'bg-gray-100 text-studio-muted'
             }">${isPast ? '✓' : idx + 1}</span>
-            <span class="text-xs font-semibold text-studio-ink truncate">${escapeHtml(item.title)}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-studio-ink truncate">${escapeHtml(item.title)}</div>
+              ${subNote ? `<div class="text-[10px] text-studio-muted">${item.subSteps.map(s => s.minutes + 'm').join(' + ')}${subNote}</div>` : ''}
+            </div>
           </div>
-          <span class="font-mono text-xs font-bold ${isCur ? 'text-studio-accent' : 'text-studio-muted'} shrink-0">${item.minutes}m</span>
+          <span class="font-mono text-xs font-bold ${isCur ? 'text-studio-accent' : 'text-studio-muted'} shrink-0">${mins}m</span>
         </button>
       `;
     }).join('');
 
     queueEl.querySelectorAll('[data-jump-ex]').forEach(btn => {
       btn.addEventListener('click', () => {
-        loadExerciseIntoPlayer(Number(btn.dataset.jumpEx), false);
+        loadExerciseIntoPlayer(Number(btn.dataset.jumpEx), 0, false);
       });
     });
   }
 
-  // Player Button Events
+  // Player Controls
   document.getElementById('btn-back-course').addEventListener('click', () => {
     stopTimer();
     switchView('course');
@@ -1573,13 +1841,22 @@ create policy "owner_delete" on public.voice_studio_state
   });
 
   document.getElementById('btn-prev-ex').addEventListener('click', () => {
-    loadExerciseIntoPlayer(Math.max(0, player.exIndex - 1), false);
+    const ex = getCurrentExercise();
+    if (!player.inTransition && ex && Array.isArray(ex.subSteps) && player.subIndex > 0) {
+      loadExerciseIntoPlayer(player.exIndex, player.subIndex - 1, false);
+    } else {
+      loadExerciseIntoPlayer(Math.max(0, player.exIndex - 1), 0, false);
+    }
   });
 
   document.getElementById('btn-next-ex').addEventListener('click', () => {
     const wk = getWeekById(player.weekId);
+    const ex = getCurrentExercise();
     if (player.inTransition) {
-      loadExerciseIntoPlayer(player.exIndex, true);
+      loadExerciseIntoPlayer(player.exIndex, 0, true);
+    } else if (ex && Array.isArray(ex.subSteps) && player.subIndex < ex.subSteps.length - 1) {
+      playChime('substep');
+      loadExerciseIntoPlayer(player.exIndex, player.subIndex + 1, player.running);
     } else if (player.exIndex < wk.exercises.length - 1) {
       startTransitionTo(player.exIndex + 1);
     } else {
@@ -1590,18 +1867,19 @@ create policy "owner_delete" on public.voice_studio_state
   });
 
   document.getElementById('btn-skip-transition').addEventListener('click', () => {
-    loadExerciseIntoPlayer(player.exIndex, true);
+    loadExerciseIntoPlayer(player.exIndex, 0, true);
   });
 
   document.getElementById('btn-add-min').addEventListener('click', () => {
     player.remainingSec += 60;
     player.totalSec += 60;
+    player.blockTotalSec += 60;
     updateTimerDisplayOnly();
-    showToast('Added +1 minute to current block');
+    showToast('Added +1 minute to current timer');
   });
 
   document.getElementById('btn-restart-ex').addEventListener('click', () => {
-    loadExerciseIntoPlayer(player.exIndex, false);
+    loadExerciseIntoPlayer(player.exIndex, 0, false);
   });
 
   document.getElementById('btn-finish-day-now').addEventListener('click', () => {
@@ -1631,9 +1909,7 @@ create policy "owner_delete" on public.voice_studio_state
     const dlLink = document.getElementById('btn-rec-download');
 
     if (recorder.recording) {
-      try {
-        recorder.mediaRecorder.stop();
-      } catch (e) {}
+      try { recorder.mediaRecorder.stop(); } catch (e) {}
       recorder.recording = false;
       if (recorder.timerId) clearInterval(recorder.timerId);
       btn.textContent = 'Start Recording';
@@ -1727,7 +2003,6 @@ create policy "owner_delete" on public.voice_studio_state
       });
     });
 
-    // Flagged Words
     const wordsEl = document.getElementById('words-list');
     if (!state.flaggedWords.length) {
       wordsEl.innerHTML = '<div class="text-xs text-studio-muted">No flagged words yet. Add blurred words after each self-tape audit.</div>';
@@ -1781,7 +2056,7 @@ create policy "owner_delete" on public.voice_studio_state
     showToast('Added to flagged words log');
   });
 
-  // ==================== RENDER: SETTINGS & ROUTINE EDITOR ====================
+  // ==================== RENDER: SETTINGS & SUB-SEGMENT EDITOR ====================
   function renderSettings() {
     document.getElementById('set-transition').value = state.settings.transitionSec;
     document.getElementById('set-inhale').value = state.settings.inhaleSec;
@@ -1792,9 +2067,23 @@ create policy "owner_delete" on public.voice_studio_state
     document.getElementById('set-sb-url').value = state.settings.sbUrl || '';
     document.getElementById('set-sb-key').value = state.settings.sbKey || '';
     document.getElementById('set-autosync').checked = !!state.settings.autoSync;
-    renderAuthUI();
 
-    // Editor Week Tabs
+    // Breath Ratio Presets in Settings
+    const sPresets = document.getElementById('settings-breath-presets');
+    sPresets.innerHTML = BREATH_PRESETS.map((pr, idx) => {
+      const isCur = state.settings.inhaleSec === pr.inhale && state.settings.holdSec === pr.hold && state.settings.exhaleSec === pr.exhale;
+      return `<button data-set-preset="${idx}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+        isCur ? 'bg-studio-teal text-white border-studio-teal' : 'bg-studio-bg text-studio-ink border-studio-border hover:bg-studio-tealSoft'
+      }">${escapeHtml(pr.label)}</button>`;
+    }).join('');
+
+    sPresets.querySelectorAll('[data-set-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pr = BREATH_PRESETS[Number(btn.dataset.setPreset)];
+        if (pr) applyBreathPreset(pr.inhale, pr.hold, pr.exhale);
+      });
+    });
+
     const edTabs = document.getElementById('editor-week-tabs');
     edTabs.innerHTML = state.weeks.map(w => `
       <button data-ed-week="${w.id}" class="py-2 rounded-xl text-xs font-bold border transition ${
@@ -1813,46 +2102,71 @@ create policy "owner_delete" on public.voice_studio_state
     document.getElementById('editor-total-min').textContent = `${getWeekTotalMinutes(wk)} min total`;
 
     const listEl = document.getElementById('editor-exercises-list');
-    listEl.innerHTML = wk.exercises.map((ex, idx) => `
-      <div class="rounded-xl border border-studio-border bg-studio-bg/60 p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-studio-muted">Block ${idx + 1}</span>
-          <div class="flex items-center gap-1.5">
-            <button data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white border border-studio-border text-xs font-semibold disabled:opacity-40">↑</button>
-            <button data-move-dn="${idx}" ${idx === wk.exercises.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white border border-studio-border text-xs font-semibold disabled:opacity-40">↓</button>
-            <button data-del-ex="${idx}" class="px-2.5 py-1 rounded bg-white border border-studio-border text-xs font-semibold text-studio-accent hover:bg-studio-warmSoft">Delete</button>
+    listEl.innerHTML = wk.exercises.map((ex, idx) => {
+      const hasSubs = Array.isArray(ex.subSteps) && ex.subSteps.length > 0;
+      const mins = getExerciseMinutes(ex);
+      const subHtml = hasSubs ? `
+        <div class="pt-2 border-t border-studio-border/80 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-studio-teal">Sub-Segment Timers (auto-sums to ${mins} min)</div>
+          ${ex.subSteps.map((st, sIdx) => `
+            <div class="rounded-lg bg-white border border-studio-border p-2.5 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <input data-sub-field="title" data-ex-idx="${idx}" data-sub-idx="${sIdx}" type="text" value="${escapeHtml(st.title)}" class="flex-1 px-2.5 py-1 rounded border border-studio-border text-xs font-semibold">
+                <input data-sub-field="minutes" data-ex-idx="${idx}" data-sub-idx="${sIdx}" type="number" min="1" max="60" value="${st.minutes}" class="w-16 px-2 py-1 rounded border border-studio-border text-xs font-bold text-center">
+                <span class="text-[11px] text-studio-muted">min</span>
+                <button data-del-sub="${idx}:${sIdx}" class="text-[11px] font-semibold text-studio-accent px-1.5 py-1 hover:bg-studio-warmSoft rounded">✕</button>
+              </div>
+              <textarea data-sub-field="cue" data-ex-idx="${idx}" data-sub-idx="${sIdx}" rows="2" class="hi-text w-full px-2.5 py-1 rounded border border-studio-border text-xs">${escapeHtml(st.cue)}</textarea>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="rounded-xl border border-studio-border bg-studio-bg/60 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-studio-muted">Block ${idx + 1} · ${mins} min</span>
+            <div class="flex items-center gap-1.5">
+              <button data-add-sub="${idx}" class="px-2 py-1 rounded bg-white border border-studio-teal/40 text-xs font-semibold text-studio-teal hover:bg-studio-tealSoft">+ Sub-Drill</button>
+              <button data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white border border-studio-border text-xs font-semibold disabled:opacity-40">↑</button>
+              <button data-move-dn="${idx}" ${idx === wk.exercises.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white border border-studio-border text-xs font-semibold disabled:opacity-40">↓</button>
+              <button data-del-ex="${idx}" class="px-2.5 py-1 rounded bg-white border border-studio-border text-xs font-semibold text-studio-accent hover:bg-studio-warmSoft">Delete</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div class="sm:col-span-6">
+              <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Exercise Title</label>
+              <input data-ex-field="title" data-ex-idx="${idx}" type="text" value="${escapeHtml(ex.title)}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm font-semibold">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Minutes</label>
+              <input data-ex-field="minutes" data-ex-idx="${idx}" type="number" min="1" max="90" value="${mins}" ${hasSubs ? 'disabled' : ''} class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm font-semibold disabled:bg-gray-100 disabled:text-studio-muted">
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Prop / Tag</label>
+              <input data-ex-field="prop" data-ex-idx="${idx}" type="text" value="${escapeHtml(ex.prop || '')}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm">
+            </div>
+          </div>
+          ${!hasSubs ? `
+            <div>
+              <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Cues &amp; Drill Text</label>
+              <textarea data-ex-field="cues" data-ex-idx="${idx}" rows="2" class="hi-text w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-xs leading-relaxed">${escapeHtml(ex.cues)}</textarea>
+            </div>
+          ` : ''}
+          ${subHtml}
+          <div class="flex flex-wrap gap-4 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-ex-field="isBreathPacer" data-ex-idx="${idx}" ${ex.isBreathPacer ? 'checked' : ''} class="accent-[#145957]">
+              Use Deep Breath Pacer
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-ex-field="hasRecorder" data-ex-idx="${idx}" ${ex.hasRecorder ? 'checked' : ''} class="accent-[#145957]">
+              Auto-open Mic Recorder
+            </label>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <div class="sm:col-span-6">
-            <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Exercise Title</label>
-            <input data-ex-field="title" data-ex-idx="${idx}" type="text" value="${escapeHtml(ex.title)}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm font-semibold">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Minutes</label>
-            <input data-ex-field="minutes" data-ex-idx="${idx}" type="number" min="1" max="90" value="${ex.minutes}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm font-semibold">
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Prop / Tag</label>
-            <input data-ex-field="prop" data-ex-idx="${idx}" type="text" value="${escapeHtml(ex.prop || '')}" class="w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-sm">
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-studio-muted mb-0.5">Cues &amp; Drill Text</label>
-          <textarea data-ex-field="cues" data-ex-idx="${idx}" rows="2" class="hi-text w-full px-3 py-1.5 rounded-lg border border-studio-border bg-white text-xs leading-relaxed">${escapeHtml(ex.cues)}</textarea>
-        </div>
-        <div class="flex flex-wrap gap-4 text-xs">
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" data-ex-field="isBreathPacer" data-ex-idx="${idx}" ${ex.isBreathPacer ? 'checked' : ''} class="accent-[#145957]">
-            Use 4-6-8 Breath Pacer
-          </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" data-ex-field="hasRecorder" data-ex-idx="${idx}" ${ex.hasRecorder ? 'checked' : ''} class="accent-[#145957]">
-            Auto-open Mic Recorder
-          </label>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
 
     listEl.querySelectorAll('[data-ex-field]').forEach(el => {
       el.addEventListener('change', () => {
@@ -1870,6 +2184,46 @@ create policy "owner_delete" on public.voice_studio_state
         saveState();
         document.getElementById('editor-total-min').textContent = `${getWeekTotalMinutes(wk)} min total`;
         renderHeaderStats();
+      });
+    });
+
+    listEl.querySelectorAll('[data-sub-field]').forEach(el => {
+      el.addEventListener('change', () => {
+        const exIdx = Number(el.dataset.exIdx);
+        const subIdx = Number(el.dataset.subIdx);
+        const field = el.dataset.subField;
+        const ex = wk.exercises[exIdx];
+        if (!ex || !ex.subSteps || !ex.subSteps[subIdx]) return;
+        ex.subSteps[subIdx][field] = field === 'minutes' ? Math.max(1, Number(el.value) || 1) : el.value;
+        ex.minutes = getExerciseMinutes(ex);
+        saveState();
+        renderSettings();
+        renderHeaderStats();
+      });
+    });
+
+    listEl.querySelectorAll('[data-add-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.addSub);
+        const ex = wk.exercises[idx];
+        if (!ex) return;
+        if (!Array.isArray(ex.subSteps)) ex.subSteps = [];
+        ex.subSteps.push({ title: 'New Sub-Drill', minutes: 2, cue: 'Add cues for this sub-segment.' });
+        ex.minutes = getExerciseMinutes(ex);
+        saveState();
+        renderSettings();
+      });
+    });
+
+    listEl.querySelectorAll('[data-del-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [eIdx, sIdx] = btn.dataset.delSub.split(':').map(Number);
+        const ex = wk.exercises[eIdx];
+        if (!ex || !Array.isArray(ex.subSteps)) return;
+        ex.subSteps.splice(sIdx, 1);
+        ex.minutes = Math.max(1, getExerciseMinutes(ex) || ex.minutes || 5);
+        saveState();
+        renderSettings();
       });
     });
 
@@ -1910,15 +2264,15 @@ create policy "owner_delete" on public.voice_studio_state
     });
   }
 
-  // Global Setting Input Listeners
   ['set-transition', 'set-inhale', 'set-hold', 'set-exhale'].forEach(id => {
     document.getElementById(id).addEventListener('change', (e) => {
       const val = Number(e.target.value);
       if (id === 'set-transition') state.settings.transitionSec = Math.max(0, Math.min(120, isNaN(val) ? 30 : val));
-      if (id === 'set-inhale') state.settings.inhaleSec = Math.max(2, Math.min(12, isNaN(val) ? 4 : val));
-      if (id === 'set-hold') state.settings.holdSec = Math.max(0, Math.min(16, isNaN(val) ? 6 : val));
-      if (id === 'set-exhale') state.settings.exhaleSec = Math.max(2, Math.min(16, isNaN(val) ? 8 : val));
+      if (id === 'set-inhale') state.settings.inhaleSec = Math.max(2, Math.min(20, isNaN(val) ? 8 : val));
+      if (id === 'set-hold') state.settings.holdSec = Math.max(0, Math.min(40, isNaN(val) ? 12 : val));
+      if (id === 'set-exhale') state.settings.exhaleSec = Math.max(2, Math.min(30, isNaN(val) ? 12 : val));
       saveState();
+      renderSettings();
       showToast('Timer settings updated');
     });
   });
@@ -1947,7 +2301,8 @@ create policy "owner_delete" on public.voice_studio_state
       prop: '',
       isBreathPacer: false,
       hasRecorder: false,
-      cues: 'Add your custom instructions, Hindi/English lines, or targets here.'
+      cues: 'Add your custom instructions, Hindi/English lines, or targets here.',
+      subSteps: []
     });
     saveState();
     renderSettings();
@@ -1958,7 +2313,7 @@ create policy "owner_delete" on public.voice_studio_state
     const wk = getWeekById(editorWeekId);
     showConfirmModal(
       `Reset ${wk.name}?`,
-      `This will restore ${wk.name}'s exercises back to the default 62-minute routine.`,
+      `This will restore ${wk.name}'s exercises back to the default 62-minute routine (your completed days and scores stay untouched).`,
       () => {
         const def = DEFAULT_WEEKS.find(w => w.id === editorWeekId);
         if (def) {
@@ -2169,7 +2524,17 @@ create policy "owner_delete" on public.voice_studio_state
           const keepUrl = state.settings.sbUrl;
           const keepKey = state.settings.sbKey;
           const keepAuto = state.settings.autoSync;
+          const remoteVer = Number(remote.schemaVersion) || 1;
           state = Object.assign(createDefaultState(), remote);
+          if (remoteVer < CURRENT_SCHEMA_VERSION) {
+            state.weeks = deepClone(DEFAULT_WEEKS);
+            if (state.settings.inhaleSec === 4 && state.settings.holdSec === 6 && state.settings.exhaleSec === 8) {
+              state.settings.inhaleSec = 8;
+              state.settings.holdSec = 12;
+              state.settings.exhaleSec = 12;
+            }
+            state.schemaVersion = CURRENT_SCHEMA_VERSION;
+          }
           state.settings.sbUrl = keepUrl;
           state.settings.sbKey = keepKey;
           state.settings.autoSync = keepAuto;
@@ -2241,7 +2606,7 @@ create policy "owner_delete" on public.voice_studio_state
     ta.select();
     try {
       document.execCommand('copy');
-      showToast('Supabase SQL copied!');
+      showToast('SQL copied!');
     } catch (e) {
       showToast('Select and copy the script manually.');
     }
@@ -2289,7 +2654,7 @@ create policy "owner_delete" on public.voice_studio_state
   const firstDay = getNextUncompletedDay();
   selectedDay = firstDay;
   selectedWeekId = getWeekForDay(firstDay).id;
-  loadExerciseIntoPlayer(0, false);
+  loadExerciseIntoPlayer(0, 0, false);
   switchView('course');
   initSupabaseAuth();
 })();
