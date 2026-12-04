@@ -581,7 +581,7 @@ create policy "owner_delete" on public.voice_studio_state
   'use strict';
 
   const STORAGE_KEY = 'voice_studio_30d_v1';
-  const CURRENT_SCHEMA_VERSION = 2;
+  const CURRENT_SCHEMA_VERSION = 3;
 
   const BREATH_PRESETS = [
     { label: '6-12-12 (1:2:2)', inhale: 6, hold: 12, exhale: 12 },
@@ -644,8 +644,8 @@ create policy "owner_delete" on public.voice_studio_state
           cues: 'Jaw-free articulation contrast followed by P0 Hindi and P1 English mirror locks.',
           subSteps: [
             { title: 'Cork / Bone-Prop Contrast', minutes: 4, cue: 'Hold clean cork/knuckle lightly between front teeth. Speak 1 dense Hindi paragraph (60s) → remove cork, speak normally (60s). Repeat on English.' },
-            { title: 'P0 Hindi Nukta & Aspiration', minutes: 5, cue: 'Mirror-check: खाना/ख़ाना · राज/राज़ · फन/फ़न · क़रीब · ग़लत · सार/शार + palm-puff check on बात/भात · काम/खाम.' },
-            { title: 'P1 English V/W & Visible TH', minutes: 3, cue: 'Mirror-check V/W (vine/wine, very/wary, vest/west) + visible tongue-tip TH (think/three air-only; this/that throat buzz).' }
+            { title: 'P0 Hindi Nukta, Retroflex & Pitch Drill', minutes: 5, cue: 'Read each sentence 2× (Pass 1: surgical mirror clarity; Pass 2: full pitch ups ↗ and downs ↘):\n1. क्या ख़ाली ख़ज़ाने का राज़ ↗ वाक़ई इस क़िले के क़रीब दफ़न था, या सब फ़रेब था? ↘\n2. ठंडे पत्थर पर टकराकर ↗ ठाकुर की थाली छनक उठी—तब भीड़ स्तब्ध रह गई! ↘\n3. ज़िंदगी के फ़ैसले ग़ुस्से में नहीं, ↗ गहरे फ़लसफ़े और ज़िम्मेदारी से किए जाते हैं। ↘\n4. शाम के शोर में साफ़-साफ़ सुनाई दिया—↗ “फन और फ़न में फ़र्क़ समझो, वरना पछताओगे!” ↘\n5. कठिन परिस्थितियों में भी ↗ दृढ़ दृष्टिकोण और स्पष्ट स्पष्टीकरण ही सच्ची पहचान है। ↘\n6. भीड़भाड़ वाली सड़क पर लड़खड़ाते हुए ↗ उसने बड़ी मुश्किल से ढक्कन ढूँढ़ निकाला। ↘' },
+            { title: 'P1 English V/W, TH & Intonation Drill', minutes: 3, cue: 'Read each sentence 2× (teeth-on-lip V, round W, visible tongue-tip TH, bright pitch turns):\n1. Were the very wary weavers ↗ really watching wild vines wind westward through three thick thorns? ↘\n2. Though they thought the theatrical thriller was thorough, ↗ this third scene felt breathtakingly vivid! ↘\n3. Whenever winter winds whistle past velvet curtains, ↗ we gather warmth without wasting words. ↘\n4. Think carefully—↗ whether that worthwhile venture thrives ↗ depends on the truth we breathe into it. ↘' }
           ]
         },
         {
@@ -738,8 +738,8 @@ create policy "owner_delete" on public.voice_studio_state
           cues: 'Cork twister contrast + Hindi retroflex/dental + English ridge T/D and final Z.',
           subSteps: [
             { title: 'Cork Twister Contrast', minutes: 4, cue: 'Cork in 45s on दस दर्ज़न दरी दर्ज़ी ने दर्ज की & ठाकुर थाली ठोंकें → remove cork, speak briskly with crisp tongue tip.' },
-            { title: 'P0 Hindi Retroflex & Nukta Sets', minutes: 4, cue: 'Fast contrast sets: तार/टार · दाल/ढाल · दिन/दीन · क़ासिम ने क़रीब से ख़बर सुनकर ग़ज़ल और फ़ोन पर फ़ैसला किया.' },
-            { title: 'P1 English Alveolar T/D & Final Z', minutes: 4, cue: 'Forward ridge T/D (top, time, door, water, better) + throat-buzz Z (sip/zip, price/prize, dogs, words, bags).' }
+            { title: 'P0 Hindi Retroflex, Nukta & Sibilant Sentences', minutes: 4, cue: 'Hit every ट/त, ड/द, ड़/ढ़, स/श/ष, and नुक़्ता cleanly with rising/falling dramatic arcs:\n1. क़ासिम ने क़रीब से ख़बर सुनकर ↗ ग़ज़ल और फ़ोन पर फ़ौरन फ़ैसला कर लिया! ↘\n2. टूटते हुए तार और टेढ़ी-मेढ़ी सड़क पर ↗ दौड़ते लड़के की धड़कन थमने का नाम नहीं ले रही थी। ↘\n3. क्या षड्यंत्र के इस शोरगुल में ↗ किसी ने शांत स्वभाव से सच्चाई का विश्लेषण किया? ↘\n4. दर्ज़ी ने दस दर्ज़न दरी दर्ज कीं, ↗ मगर ज़रूरत के वक़्त ज़रा-सी ज़िद ने सारा सौदा बिगाड़ दिया। ↘\n5. ढलती धूप में बूढ़े बढ़ई ने ↗ ठोक-पीटकर टूटा दरवाज़ा दोबारा दुरुस्त कर दिया। ↘' },
+            { title: 'P1 English Alveolar T/D, Final Z & Clusters', minutes: 4, cue: 'Keep T/D forward on the tooth ridge (not curled back) and buzz every voiced Z with pitch contrast:\n1. Did the determined director ↗ actually take ten tight takes before the studio doors closed? ↘\n2. Prized zebras zip past busy buses, ↗ while critics analyze dozens of subtle pauses and phrases. ↘\n3. Better data matters—↗ yet detailed scripts demand crisp endings on words like ghosts, masks, and truths. ↘\n4. Wait a second! ↗ Today’s water tastes distinctly different, doesn’t it? ↘\n5. His bold attempts reflect exact habits: ↗ sharp consonants, steady breath, and zero rushed endings. ↘' }
           ]
         },
         {
@@ -832,8 +832,8 @@ create policy "owner_delete" on public.voice_studio_state
           cues: 'High-speed cork contrast, consonant whisper-projection, and English cluster clarity.',
           subSteps: [
             { title: 'Cork Speed Contrast', minutes: 4, cue: 'Cork in 45s on चंदू के चाचा ने चंदू की चाची को चाँदी के चम्मच से चटनी चटाई → cork out, deliver at 100% speed.' },
-            { title: 'P0 Hindi Whisper-Project', minutes: 4, cue: 'Crisp consonant-only whisper of 1 Hindi paragraph (carry 4m, zero voice) → immediately voice naturally.' },
-            { title: 'P1 English Clusters & Stress', minutes: 4, cue: 'Drill "Very wary weavers watch vines wind west through three thick thorns" + 5 multi-syllable words tapping strong syllable only.' }
+            { title: 'P0 Hindi Heavy Clusters & Whisper-to-Voice', minutes: 4, cue: 'Pass 1: Crisp whisper-project (4m carry, zero voice); Pass 2: Full resonant voice with dramatic ups & downs:\n1. प्रत्यक्ष प्रमाण के बावजूद ↗ प्रशासनिक दृष्टिकोण में स्पष्टता क्यों नहीं झलकती? ↘\n2. ख़ामोशी के उस ग़मगीन पल में ↗ ज़ुबान लड़खड़ाई, पर ज़मीर ने फ़ैसला अडिग रखा! ↘\n3. कर्तव्यनिष्ठा और दृढ़ संकल्प की श्रृंखला ↗ किसी क्षणिक षड्यंत्र से टूट नहीं सकती। ↘\n4. ठिठुरती ठंड में टिमटिमाते दीये के नीचे ↗ उसने झटपट चिट्ठी पढ़कर गठरी बाँध ली। ↘\n5. श्मशान की निस्तब्धता चीरती हुई ↗ एक क्षीण, फिर भी ख़ौफ़नाक आवाज़ गूँज उठी! ↘' },
+            { title: 'P1 English High-Speed Clusters & Pitch Swings', minutes: 4, cue: 'Start at 80% speed, then hit 105% performance tempo without dropping a single cluster or stress peak:\n1. Honestly, ↗ the sixth sheik’s sixth theatrical script ↗ twists breathless actors’ tongues relentlessly! ↘\n2. Com-MU-ni-ca-tion breaks down ↗ when im-POR-tant de-VEL-op-ments get swallowed in monotonous delivery. ↘\n3. Can you pre-SENT a PRE-sent ↗ while re-CORD-ing a RE-cord without shifting your relaxed throat? ↘\n4. Across six crisp masks and whispered ghosts, ↗ the protagonist’s instincts shifted from doubt ↗ to iron resolve! ↘\n5. Very wary weavers watched velvet vines wind westward—↗ never rushing, never blurring a single syllable. ↘' }
           ]
         },
         {
@@ -916,8 +916,8 @@ create policy "owner_delete" on public.voice_studio_state
           hasRecorder: false,
           cues: 'Eliminate remaining personal trouble words and switch Hindi ↔ English seamlessly.',
           subSteps: [
-            { title: 'P0 Hindi Personal Fix-List', minutes: 7, cue: 'Drill ONLY the specific Hindi words/nukta/sibilants logged in your Progress tab, embedded inside dramatic sentences.' },
-            { title: 'P1 English Fix-List & Code-Switch', minutes: 5, cue: 'Drill logged English trouble words, then alternate 2 Hindi lines → 2 English lines seamlessly without losing chest/mask depth.' }
+            { title: 'P0 Hindi Master Diction & Fix-List Sentences', minutes: 7, cue: 'First drill your flagged Hindi words above, then run these full-range audition sentences (slow → brisk):\n1. ज़रा ठहरिए! ↗ क्या आपने ग़ौर किया कि फ़ैसले की घड़ी में ख़ामोशी भी गवाही बन जाती है? ↘\n2. क़दम-क़दम पर काँटों और कठिनाइयों से टकराकर ↗ भी इस शख़्स का हौसला ज़रा न डगमगाया। ↘\n3. स्पष्ट शब्दों में कहूँ तो—↗ षड्यंत्र, भ्रम और पक्षपात की धुंध ज़्यादा दिन ठहरती नहीं! ↘\n4. ढलती शाम की ठंडी हवा में ↗ फ़िज़ा ग़ज़लों से भर उठी, और हर लफ़्ज़ शीशे की तरह साफ़ था। ↘\n5. दृढ़ता, धैर्य और शुद्ध उच्चारण—↗ यही तीन स्तंभ मंच पर अभिनेता को अजेय बनाते हैं। ↘' },
+            { title: 'P1 English Master Sentences & Bilingual Switch', minutes: 5, cue: 'Drill your flagged English words, then run these high-contrast sentences + Hindi ↔ English switches without losing vocal depth:\n1. Whether the verdict arrives tomorrow or Thursday, ↗ we’ll face the facts with vivid, unwavering clarity. ↘\n2. Theatrical rhythms thrive on contrast: ↗ whisper the secret, ↗ lift the operative word, ↘ land the final consonant!\n3. Switch 1: “सच कहूँ तो मैं थक चुका हूँ इस फ़रेब से—↗ Enough! Tell me the exact truth right through those clenched teeth.” ↘\n4. Switch 2: “ज़िंदगी हर मोड़ पर इम्तिहान लेती है, ↗ yet every worthwhile victory starts with calm breath and sharp words.” ↘' }
           ]
         },
         {
